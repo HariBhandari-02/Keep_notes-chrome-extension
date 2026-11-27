@@ -12,3 +12,5 @@ sonar/
 .env
 .scannerwork/
 *.zip
+.output/
+.wxt/

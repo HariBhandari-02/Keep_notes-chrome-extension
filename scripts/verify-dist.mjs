@@ -2,11 +2,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-const dist = path.resolve(process.cwd(), 'dist')
+const dist = path.resolve(process.cwd(), '.output/chrome-mv3')
 const required = [
   'manifest.json',
   'background.js',
-  'content.js',
+  'content-scripts/content.js',
   'icons/icon16.png',
   'icons/icon32.png',
   'icons/icon48.png',
@@ -83,7 +83,7 @@ if (fs.existsSync(path.join(dist, 'manifest.json'))) {
   }
 }
 
-for (const file of ['background.js', 'content.js']) {
+for (const file of ['background.js', 'content-scripts/content.js']) {
   const fullPath = path.join(dist, file)
   if (!fs.existsSync(fullPath)) continue
   const source = fs.readFileSync(fullPath, 'utf8')
@@ -97,10 +97,10 @@ for (const file of ['background.js', 'content.js']) {
   }
 }
 
-if (fs.existsSync(path.join(dist, 'content.js'))) {
-  const content = fs.readFileSync(path.join(dist, 'content.js'), 'utf8')
+if (fs.existsSync(path.join(dist, 'content-scripts/content.js'))) {
+  const content = fs.readFileSync(path.join(dist, 'content-scripts/content.js'), 'utf8')
   if (!content.includes('keep-notes-extension-root')) {
-    failures.push('content.js does not appear to mount the Keep Notes panel')
+    failures.push('content-scripts/content.js does not appear to mount the Keep Notes panel')
   }
 }
 
@@ -111,5 +111,5 @@ if (failures.length) {
 }
 
 console.log(
-  'Verified dist/: Manifest V3, minimal permissions, strict CSP, no dynamic code execution, and required files.'
+  'Verified .output/chrome-mv3/: Manifest V3, minimal permissions, strict CSP, no dynamic code execution, and required files.'
 )

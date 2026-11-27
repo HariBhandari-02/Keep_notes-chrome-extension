@@ -65,7 +65,8 @@ async function loadServiceWorker(): Promise<Harness> {
     scripting: { executeScript },
   })
 
-  await import('../src/background/service-worker')
+  const { registerBackground } = await import('../src/background/panelInjection')
+  registerBackground()
 
   return {
     click: (tab) => click(tab as chrome.tabs.Tab),
@@ -177,7 +178,7 @@ describe('service worker', () => {
     )
     expect(harness.executeScript).toHaveBeenCalledWith({
       target: { tabId: 5 },
-      files: ['content.js'],
+      files: ['/content-scripts/content.js'],
     })
   })
 

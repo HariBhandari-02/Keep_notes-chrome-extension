@@ -5,8 +5,9 @@
   "description": "A fast, local-first floating notepad for Chrome.",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/build.mjs --watch",
-    "build": "node scripts/build.mjs",
+    "dev": "wxt",
+    "build": "wxt build",
+    "postinstall": "wxt prepare",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -16,10 +17,10 @@
     "sonar": "npm run test:coverage && bash scripts/sonar.sh",
     "sonar:fetch": "node --experimental-strip-types scripts/sonar-fetch.ts",
     "verify": "node scripts/verify-dist.mjs",
-    "zip": "npm run build && cd dist && zip -r \"../keep-notes-$npm_package_version.zip\" .",
+    "zip": "wxt zip",
     "site:dev": "npm --prefix website run dev",
     "site:build": "npm --prefix website ci && npm --prefix website run build",
-    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
+    "clean": "node -e \"require('node:fs').rmSync('.output',{recursive:true,force:true})\""
   },
   "dependencies": {
     "lucide-react": "^1.61.0",
@@ -35,14 +36,15 @@
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
     "@vitest/coverage-v8": "^5.0.5",
+    "@wxt-dev/module-react": "^1.2.2",
     "autoprefixer": "^10.6.1",
     "jsdom": "^30.1.3",
     "postcss": "^8.5.31",
     "tailwindcss": "^3.4.19",
     "typescript": "^7.0.2",
     "vite": "^8.3.5",
-    "vitest": "^5.0.5"
+    "vitest": "^5.0.5",
+    "wxt": "^0.21.5"
   }
 }
