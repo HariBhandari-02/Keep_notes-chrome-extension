@@ -32,14 +32,14 @@ export function PanelHeader({
     <header
       {...dragProps}
       className={cx(
-        'flex h-12 shrink-0 select-none items-center gap-2 border-b border-neutral-200/80 px-3 dark:border-neutral-800',
+        'flex h-12 shrink-0 select-none items-center gap-2 border-b border-ink-200/80 px-3 dark:border-ink-800',
         isDragging ? 'cursor-grabbing' : 'cursor-grab'
       )}
       style={{ touchAction: 'none' }}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
         <BrandMark />
-        <span className="truncate text-[13px] font-semibold tracking-[-0.01em] text-neutral-800 dark:text-neutral-100">
+        <span className="truncate text-[13px] font-semibold tracking-[-0.01em] text-ink-800 dark:text-ink-100">
           Keep Notes
         </span>
       </div>
@@ -72,7 +72,7 @@ export function PanelHeader({
           </IconButton>
         )}
 
-        <span className="mx-0.5 h-5 w-px bg-neutral-200 dark:bg-neutral-700" aria-hidden="true" />
+        <span className="mx-0.5 h-5 w-px bg-ink-200 dark:bg-ink-700" aria-hidden="true" />
 
         <IconButton
           label={minimized ? 'Expand Keep Notes' : 'Minimize Keep Notes'}

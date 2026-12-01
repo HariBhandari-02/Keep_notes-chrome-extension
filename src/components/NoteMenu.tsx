@@ -32,8 +32,8 @@ function MenuItem({
       className={cx(
         'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12px] font-medium outline-none transition-colors',
         danger
-          ? 'text-red-600 hover:bg-red-50 focus-visible:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 dark:focus-visible:bg-red-500/10'
-          : 'text-neutral-700 hover:bg-neutral-100 focus-visible:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800 dark:focus-visible:bg-neutral-800'
+          ? 'text-danger-600 hover:bg-danger-50 focus-visible:bg-danger-50 dark:text-danger-400 dark:hover:bg-danger-500/10 dark:focus-visible:bg-danger-500/10'
+          : 'text-ink-700 hover:bg-ink-100 focus-visible:bg-ink-100 dark:text-ink-200 dark:hover:bg-ink-800 dark:focus-visible:bg-ink-800'
       )}
     >
       {children}
@@ -135,10 +135,10 @@ export function NoteMenu({ pinned, onTogglePin, onDelete }: Readonly<NoteMenuPro
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         className={cx(
-          'inline-flex h-7 w-7 items-center justify-center rounded-lg outline-none transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500/70',
+          'inline-flex h-7 w-7 items-center justify-center rounded-lg outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-500/70',
           open
-            ? 'bg-neutral-200/80 text-neutral-800 dark:bg-neutral-700/70 dark:text-neutral-100'
-            : 'text-neutral-400 hover:bg-neutral-200/70 hover:text-neutral-700 dark:text-neutral-500 dark:hover:bg-neutral-700/60 dark:hover:text-neutral-200'
+            ? 'bg-ink-200/80 text-ink-800 dark:bg-ink-700/70 dark:text-ink-100'
+            : 'text-ink-400 hover:bg-ink-200/70 hover:text-ink-700 dark:text-ink-500 dark:hover:bg-ink-700/60 dark:hover:text-ink-200'
         )}
       >
         <MoreVertical size={15} strokeWidth={2.2} aria-hidden="true" />
@@ -153,7 +153,7 @@ export function NoteMenu({ pinned, onTogglePin, onDelete }: Readonly<NoteMenuPro
           tabIndex={-1}
           onKeyDown={handleMenuKeyDown}
           className={cx(
-            'absolute right-0 z-20 w-36 rounded-lg border border-neutral-200 bg-white p-1 shadow-lg outline-none animate-keep-notes-in dark:border-neutral-700 dark:bg-neutral-900',
+            'absolute right-0 z-20 w-36 rounded-lg border border-ink-200 bg-white p-1 shadow-lg outline-none animate-keep-notes-in dark:border-ink-700 dark:bg-ink-900',
             openUp ? 'bottom-full mb-1' : 'top-full mt-1'
           )}
         >

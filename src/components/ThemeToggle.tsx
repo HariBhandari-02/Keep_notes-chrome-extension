@@ -26,7 +26,7 @@ export function ThemeToggle({ theme, onChange }: Readonly<ThemeToggleProps>) {
       label={label}
       size="sm"
       onClick={() => onChange(next)}
-      className="text-neutral-400 dark:text-neutral-500"
+      className="text-ink-400 dark:text-ink-500"
     >
       {theme === 'light' && <Sun size={14} strokeWidth={2} aria-hidden="true" />}
       {theme === 'dark' && <Moon size={14} strokeWidth={2} aria-hidden="true" />}

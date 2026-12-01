@@ -17,8 +17,8 @@ export function SaveStatus({ state, error, onRetry }: Readonly<SaveStatusProps>)
       className={cx(
         'flex min-w-0 items-center gap-1.5 text-[10.5px]',
         state === 'error'
-          ? 'text-red-600 dark:text-red-400'
-          : 'text-neutral-400 dark:text-neutral-500'
+          ? 'text-danger-600 dark:text-danger-400'
+          : 'text-ink-400 dark:text-ink-500'
       )}
     >
       {state === 'saving' && (
@@ -37,7 +37,7 @@ export function SaveStatus({ state, error, onRetry }: Readonly<SaveStatusProps>)
         <button
           type="button"
           onClick={onRetry}
-          className="shrink-0 rounded px-0.5 font-medium underline decoration-red-400/60 underline-offset-2 outline-none hover:text-red-700 focus-visible:ring-2 focus-visible:ring-red-500/60 dark:hover:text-red-300"
+          className="shrink-0 rounded px-0.5 font-medium underline decoration-danger-400/60 underline-offset-2 outline-none hover:text-danger-700 focus-visible:ring-2 focus-visible:ring-danger-500/60 dark:hover:text-danger-300"
         >
           Retry
         </button>

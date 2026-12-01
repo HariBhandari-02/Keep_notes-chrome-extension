@@ -67,7 +67,7 @@ function FilterTabs({
     <div
       role="tablist"
       aria-label="Filter notes"
-      className="mx-auto mb-2 flex w-fit overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-700"
+      className="mx-auto mb-2 flex w-fit overflow-hidden rounded-lg border border-ink-200 dark:border-ink-700"
     >
       {FILTER_TABS.map(({ value, label, Icon }) => {
         const selected = value === filter
@@ -85,10 +85,10 @@ function FilterTabs({
             onClick={() => onChange(value)}
             onKeyDown={handleKeyDown}
             className={cx(
-              'inline-flex h-7 w-9 items-center justify-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/70',
+              'inline-flex h-7 w-9 items-center justify-center outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500/70',
               selected
-                ? 'bg-indigo-600 text-white dark:bg-indigo-500'
-                : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100'
+                ? 'bg-brand-600 text-white dark:bg-brand-500'
+                : 'text-ink-500 hover:bg-ink-100 hover:text-ink-900 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100'
             )}
           >
             <Icon size={14} strokeWidth={2.2} aria-hidden="true" />
@@ -133,22 +133,22 @@ export function NoteList({
               className={cx(
                 'relative flex items-start rounded-xl transition-colors',
                 isSelected
-                  ? 'bg-indigo-50 dark:bg-indigo-500/10'
-                  : 'bg-neutral-100/70 hover:bg-neutral-100 dark:bg-neutral-800/50 dark:hover:bg-neutral-800'
+                  ? 'bg-brand-50 dark:bg-brand-500/10'
+                  : 'bg-ink-100/70 hover:bg-ink-100 dark:bg-ink-800/50 dark:hover:bg-ink-800'
               )}
             >
               <button
                 type="button"
                 onClick={() => onSelect(note.id)}
                 aria-current={isSelected ? 'true' : undefined}
-                className="min-w-0 flex-1 rounded-xl py-2.5 pl-3 pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500/70"
+                className="min-w-0 flex-1 rounded-xl py-2.5 pl-3 pr-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500/70"
               >
                 <span
                   className={cx(
                     'block truncate text-[12.5px] font-medium',
                     isSelected
-                      ? 'text-indigo-700 dark:text-indigo-200'
-                      : 'text-neutral-800 dark:text-neutral-100'
+                      ? 'text-brand-700 dark:text-brand-200'
+                      : 'text-ink-800 dark:text-ink-100'
                   )}
                 >
                   {title}
@@ -157,13 +157,13 @@ export function NoteList({
                   className={cx(
                     'mt-0.5 truncate text-[11.5px] leading-[1.45]',
                     preview
-                      ? 'text-neutral-500 dark:text-neutral-400'
-                      : 'italic text-neutral-400 dark:text-neutral-500'
+                      ? 'text-ink-500 dark:text-ink-400'
+                      : 'italic text-ink-400 dark:text-ink-500'
                   )}
                 >
                   {preview || 'No content yet'}
                 </p>
-                <p className="mt-1 text-[10.5px] text-neutral-400 dark:text-neutral-500">
+                <p className="mt-1 text-[10.5px] text-ink-400 dark:text-ink-500">
                   {formatRelativeTime(note.updatedAt)}
                 </p>
               </button>
@@ -178,8 +178,8 @@ export function NoteList({
             </div>
 
             {isConfirming && (
-              <div className="absolute inset-0 z-10 flex items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-3 dark:border-red-500/30 dark:bg-red-950/80">
-                <span className="min-w-0 truncate text-[11.5px] font-medium text-red-700 dark:text-red-300">
+              <div className="absolute inset-0 z-10 flex items-center justify-between gap-2 rounded-xl border border-danger-200 bg-danger-50 px-3 dark:border-danger-500/30 dark:bg-danger-950/80">
+                <span className="min-w-0 truncate text-[11.5px] font-medium text-danger-700 dark:text-danger-300">
                   Delete this note?
                 </span>
                 <div className="flex shrink-0 items-center gap-1">
@@ -187,14 +187,14 @@ export function NoteList({
                     type="button"
                     autoFocus
                     onClick={onCancelDelete}
-                    className="rounded-md px-2 py-1 text-[11px] font-medium text-neutral-600 outline-none transition-colors hover:bg-white/70 focus-visible:ring-2 focus-visible:ring-indigo-500/70 dark:text-neutral-300 dark:hover:bg-neutral-800/60"
+                    className="rounded-md px-2 py-1 text-[11px] font-medium text-ink-600 outline-none transition-colors hover:bg-white/70 focus-visible:ring-2 focus-visible:ring-brand-500/70 dark:text-ink-300 dark:hover:bg-ink-800/60"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={() => onConfirmDelete(note.id)}
-                    className="rounded-md bg-red-600 px-2.5 py-1 text-[11px] font-semibold text-white outline-none transition-colors hover:bg-red-500 focus-visible:ring-2 focus-visible:ring-red-500/70 focus-visible:ring-offset-1 dark:bg-red-600 dark:hover:bg-red-500"
+                    className="rounded-md bg-danger-600 px-2.5 py-1 text-[11px] font-semibold text-white outline-none transition-colors hover:bg-danger-500 focus-visible:ring-2 focus-visible:ring-danger-500/70 focus-visible:ring-offset-1 dark:bg-danger-600 dark:hover:bg-danger-500"
                   >
                     Delete
                   </button>
@@ -223,7 +223,7 @@ export function NoteList({
               type="button"
               onClick={() => setPinnedOpen((value) => !value)}
               aria-expanded={showPinned}
-              className="mb-1 flex items-center gap-1 rounded-md px-1 py-1 text-[11.5px] font-semibold text-neutral-600 outline-none transition-colors hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-indigo-500/70 dark:text-neutral-300 dark:hover:text-neutral-100"
+              className="mb-1 flex items-center gap-1 rounded-md px-1 py-1 text-[11.5px] font-semibold text-ink-600 outline-none transition-colors hover:text-ink-900 focus-visible:ring-2 focus-visible:ring-brand-500/70 dark:text-ink-300 dark:hover:text-ink-100"
             >
               <ChevronRight
                 size={13}
@@ -238,7 +238,7 @@ export function NoteList({
         )}
 
         {pinned.length > 0 && others.length > 0 && (
-          <div className="mx-1 my-2.5 border-t border-neutral-200 dark:border-neutral-800" />
+          <div className="mx-1 my-2.5 border-t border-ink-200 dark:border-ink-800" />
         )}
 
         {others.length > 0 && renderNotes(others, 'Saved notes')}
@@ -247,17 +247,17 @@ export function NoteList({
   } else if (query) {
     content = (
       <div className="flex h-full flex-col items-center justify-center px-6 py-10 text-center">
-        <SearchX size={24} className="text-neutral-300 dark:text-neutral-600" aria-hidden="true" />
-        <p className="mt-3 text-[12.5px] font-medium text-neutral-700 dark:text-neutral-200">
+        <SearchX size={24} className="text-ink-300 dark:text-ink-600" aria-hidden="true" />
+        <p className="mt-3 text-[12.5px] font-medium text-ink-700 dark:text-ink-200">
           No {filter === 'pinned' ? 'pinned notes' : 'notes'} match “{query}”
         </p>
-        <p className="mt-1 text-[11.5px] leading-relaxed text-neutral-400 dark:text-neutral-500">
+        <p className="mt-1 text-[11.5px] leading-relaxed text-ink-400 dark:text-ink-500">
           Try a different word or clear the search.
         </p>
         <button
           type="button"
           onClick={() => onQueryChange('')}
-          className="mt-3 rounded-lg border border-neutral-200 px-3 py-1.5 text-[11.5px] font-medium text-neutral-700 outline-none transition-colors hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-indigo-500/70 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+          className="mt-3 rounded-lg border border-ink-200 px-3 py-1.5 text-[11.5px] font-medium text-ink-700 outline-none transition-colors hover:bg-ink-50 focus-visible:ring-2 focus-visible:ring-brand-500/70 dark:border-ink-700 dark:text-ink-200 dark:hover:bg-ink-800"
         >
           Clear search
         </button>
@@ -266,19 +266,19 @@ export function NoteList({
   } else if (filter === 'pinned') {
     content = (
       <div className="flex h-full flex-col items-center justify-center px-6 py-10 text-center">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500">
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-ink-100 text-ink-400 dark:bg-ink-800 dark:text-ink-500">
           <Pin size={20} strokeWidth={1.8} aria-hidden="true" />
         </div>
-        <p className="mt-3 text-[12.5px] font-medium text-neutral-700 dark:text-neutral-200">
+        <p className="mt-3 text-[12.5px] font-medium text-ink-700 dark:text-ink-200">
           No pinned notes
         </p>
-        <p className="mt-1 text-[11.5px] leading-relaxed text-neutral-400 dark:text-neutral-500">
+        <p className="mt-1 text-[11.5px] leading-relaxed text-ink-400 dark:text-ink-500">
           Pin a note from its menu to keep it here.
         </p>
         <button
           type="button"
           onClick={() => onFilterChange('all')}
-          className="mt-3 rounded-lg border border-neutral-200 px-3 py-1.5 text-[11.5px] font-medium text-neutral-700 outline-none transition-colors hover:bg-neutral-50 focus-visible:ring-2 focus-visible:ring-indigo-500/70 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
+          className="mt-3 rounded-lg border border-ink-200 px-3 py-1.5 text-[11.5px] font-medium text-ink-700 outline-none transition-colors hover:bg-ink-50 focus-visible:ring-2 focus-visible:ring-brand-500/70 dark:border-ink-700 dark:text-ink-200 dark:hover:bg-ink-800"
         >
           Show all notes
         </button>
@@ -287,13 +287,13 @@ export function NoteList({
   } else {
     content = (
       <div className="flex h-full flex-col items-center justify-center px-6 py-10 text-center">
-        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500">
+        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-ink-100 text-ink-400 dark:bg-ink-800 dark:text-ink-500">
           <Inbox size={20} strokeWidth={1.8} aria-hidden="true" />
         </div>
-        <p className="mt-3 text-[12.5px] font-medium text-neutral-700 dark:text-neutral-200">
+        <p className="mt-3 text-[12.5px] font-medium text-ink-700 dark:text-ink-200">
           {totalCount === 0 ? 'No notes yet' : 'Nothing here yet'}
         </p>
-        <p className="mt-1 text-[11.5px] leading-relaxed text-neutral-400 dark:text-neutral-500">
+        <p className="mt-1 text-[11.5px] leading-relaxed text-ink-400 dark:text-ink-500">
           {totalCount === 0
             ? 'Capture a thought without leaving this page.'
             : 'Create a new note to keep going.'}

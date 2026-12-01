@@ -1,16 +1,41 @@
 /**
- * Inline vector of the extension icon's sticky note (assets/icon-source.png).
- * Drawn as SVG instead of an <img> so host-page CSP and the ban on web_accessible_resources don't apply.
+ * Inline vector of the extension icon (assets/icon-source.png): a purple tile with a browser window,
+ * a sticky note and a pen. Drawn as SVG instead of an <img> so host-page CSP and the ban on
+ * web_accessible_resources don't apply.
  */
 export function BrandMark() {
   return (
-    <svg viewBox="0 0 28 28" width="28" height="28" className="shrink-0 drop-shadow-sm" aria-hidden="true">
-      <rect width="28" height="28" rx="8" fill="#f4e9d8" />
-      <g transform="rotate(-12 14 14)" stroke="#1f1f1f" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M9 7h10a2 2 0 0 1 2 2v8l-4 4H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z" fill="#fdd740" />
-        <path d="M21 17h-2.6a1.4 1.4 0 0 0-1.4 1.4V21" fill="#fde98f" strokeWidth="1.2" />
-        <path d="M10.5 11h7M10.5 14h7M10.5 17h4" fill="none" />
+    <svg viewBox="0 0 100 100" width="28" height="28" className="shrink-0 drop-shadow-sm" aria-hidden="true">
+      <defs>
+        <linearGradient id="keep-notes-mark-tile" x1="0.15" y1="0" x2="0.7" y2="1">
+          <stop offset="0" stopColor="#a566ff" />
+          <stop offset="1" stopColor="#5a3cf6" />
+        </linearGradient>
+      </defs>
+      <rect width="100" height="100" rx="26" fill="url(#keep-notes-mark-tile)" />
+      {/* Browser window */}
+      <rect x="11" y="27" width="78" height="56" rx="9" fill="#f1eefb" />
+      <path d="M11 36a9 9 0 0 1 9-9h60a9 9 0 0 1 9 9v2H11z" fill="#dcd6f3" />
+      <circle cx="21" cy="33" r="3" fill="#ff4040" />
+      <circle cx="30" cy="33" r="3" fill="#ffc21a" />
+      <circle cx="39" cy="33" r="3" fill="#27c24c" />
+      <g stroke="#cfc9ea" strokeWidth="5" strokeLinecap="round">
+        <path d="M20 50h14M20 60h14M20 70h14" />
       </g>
+      {/* Sticky note */}
+      <g transform="rotate(-8 50 62)">
+        <rect x="32" y="42" width="38" height="38" rx="3" fill="#ffd95c" />
+        <path d="M70 66v8a6 6 0 0 1-6 6h-8c1-6 6-11 14-14z" fill="#f7b92e" />
+        <path d="M39 53h24M39 61h22M39 69h14" stroke="#34285f" strokeWidth="3.4" strokeLinecap="round" />
+      </g>
+      {/* Pen */}
+      <path
+        d="M85 34 71 58l-8 9-1.5-1.5 2-12L79 31a4.6 4.6 0 0 1 6 3z"
+        fill="#34285f"
+      />
+      <path d="M62 66l2.5-7 4.5 4z" fill="#e7eeef" />
+      {/* Sparks */}
+      <path d="M74 12l-3 9M86 18l-6 6" stroke="#ffd23f" strokeWidth="3.4" strokeLinecap="round" />
     </svg>
   )
 }

@@ -385,7 +385,7 @@ export function RichTextEditor({
         {content.length === 0 && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-4 top-1 text-[13.5px] leading-[1.65] text-neutral-400 dark:text-neutral-500"
+            className="pointer-events-none absolute left-4 top-1 text-[13.5px] leading-[1.65] text-ink-400 dark:text-ink-500"
           >
             {placeholder}
           </div>
@@ -411,7 +411,7 @@ export function RichTextEditor({
           onMouseOver={handleMouseOver}
           onMouseLeave={scheduleHidePreview}
           onScroll={hidePreview}
-          className="keep-notes-editor keep-notes-scroll min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap break-words px-4 pb-3 pt-1 text-[13.5px] leading-[1.65] text-neutral-800 outline-none dark:text-neutral-100"
+          className="keep-notes-editor keep-notes-scroll min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap break-words px-4 pb-3 pt-1 text-[13.5px] leading-[1.65] text-ink-800 outline-none dark:text-ink-100"
         />
 
         {linkPreview && (
@@ -424,17 +424,17 @@ export function RichTextEditor({
             onMouseLeave={scheduleHidePreview}
             style={{ left: linkPreview.left, top: linkPreview.top, maxWidth: LINK_PREVIEW_MAX_WIDTH }}
             className={cx(
-              'group absolute z-20 flex w-max items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-2 py-1.5 text-[11px] shadow-lg outline-none animate-keep-notes-in dark:border-neutral-700 dark:bg-neutral-900',
+              'group absolute z-20 flex w-max items-center gap-1.5 rounded-lg border border-ink-200 bg-white px-2 py-1.5 text-[11px] shadow-lg outline-none animate-keep-notes-in dark:border-ink-700 dark:bg-ink-900',
               linkPreview.above && '-translate-y-full'
             )}
           >
             <Link2
               size={12}
               strokeWidth={2.2}
-              className="shrink-0 text-neutral-400 dark:text-neutral-500"
+              className="shrink-0 text-ink-400 dark:text-ink-500"
               aria-hidden="true"
             />
-            <span className="min-w-0 truncate font-medium text-indigo-600 underline-offset-2 group-hover:underline group-focus-visible:underline dark:text-indigo-300">
+            <span className="min-w-0 truncate font-medium text-brand-600 underline-offset-2 group-hover:underline group-focus-visible:underline dark:text-brand-300">
               {linkPreview.href}
             </span>
           </a>

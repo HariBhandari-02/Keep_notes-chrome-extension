@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Generate the Keep Notes icon set from the source artwork in assets/icon-source.png."""
+"""Generate the Keep Notes icon set from the source artwork in assets/icon-source.png.
+
+Writes public/icons/icon{size}.png for the extension (16, 32, 48, 128), copies of the
+sizes the website uses, and larger sizes (64, 256, 512) to assets/icons for store listings.
+"""
 
 from pathlib import Path
 
@@ -7,14 +11,15 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "assets" / "icon-source.png"
-OUT = ROOT / "public" / "icons"
-SIZES = (16, 32, 48, 128)
+EXTENSION_SIZES = (16, 32, 48, 128)
+WEBSITE_SIZES = (32, 48, 128)
+STORE_SIZES = (64, 256, 512)
+TARGETS = (
+    (ROOT / "public" / "icons", EXTENSION_SIZES),
+    (ROOT / "website" / "public" / "icons", WEBSITE_SIZES),
+    (ROOT / "assets" / "icons", STORE_SIZES),
+)
 
-# Below this size the "Keep Notes" lettering is illegible, so only the sticky note is used.
-FULL_ART_MIN_SIZE = 96
-# Square crop around the sticky note in source pixels (left, top, side).
-NOTE_CROP = (290, 160, 640)
-NOTE_RADIUS = 0.22
 WHITE_THRESHOLD = 247
 
 
@@ -39,25 +44,14 @@ def cut_out_background(img):
     return square
 
 
-def note_mark(img):
-    """Crop the sticky note onto its own rounded tile for small icon sizes."""
-    left, top, side = NOTE_CROP
-    mark = img.crop((left, top, left + side, top + side)).convert("RGBA")
-    mask = Image.new("L", (side, side), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, side - 1, side - 1), radius=int(side * NOTE_RADIUS), fill=255)
-    mark.putalpha(mask)
-    return mark
-
-
 def main():
     source = Image.open(SOURCE).convert("RGB")
     full = cut_out_background(source)
-    mark = note_mark(source)
-    OUT.mkdir(parents=True, exist_ok=True)
-    for size in SIZES:
-        art = full if size >= FULL_ART_MIN_SIZE else mark
-        art.resize((size, size), Image.LANCZOS).save(OUT / f"icon{size}.png", optimize=True)
-    print(f"Wrote icons for {', '.join(f'{s}px' for s in SIZES)} to {OUT}")
+    for out, sizes in TARGETS:
+        out.mkdir(parents=True, exist_ok=True)
+        for size in sizes:
+            full.resize((size, size), Image.LANCZOS).save(out / f"icon{size}.png", optimize=True)
+    print("Wrote icons for 16, 32, 48, 128 (extension) and 64, 256, 512 (assets/icons)")
 
 
 if __name__ == "__main__":

@@ -70,7 +70,7 @@ const RESIZE_HANDLE_CLASSES: HandleClassName = {
   left: 'keep-notes-resize-handle keep-notes-resize-left',
   topRight: 'keep-notes-resize-handle keep-notes-resize-top-right',
   bottomRight:
-    'keep-notes-resize-handle keep-notes-resize-bottom-right keep-notes-resize-grip text-neutral-400 dark:text-neutral-500',
+    'keep-notes-resize-handle keep-notes-resize-bottom-right keep-notes-resize-grip text-ink-400 dark:text-ink-500',
   bottomLeft: 'keep-notes-resize-handle keep-notes-resize-bottom-left',
   topLeft: 'keep-notes-resize-handle keep-notes-resize-top-left',
 }
@@ -105,13 +105,13 @@ function EmptyState({
 }>) {
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-8 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-500 dark:bg-indigo-500/10 dark:text-indigo-300">
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-500 dark:bg-brand-500/10 dark:text-brand-300">
         <NotebookPen size={22} strokeWidth={1.8} aria-hidden="true" />
       </div>
-      <h2 className="mt-3 text-[14px] font-semibold tracking-[-0.01em] text-neutral-800 dark:text-neutral-100">
+      <h2 className="mt-3 text-[14px] font-semibold tracking-[-0.01em] text-ink-800 dark:text-ink-100">
         {hasNotes ? 'No note selected' : 'A quiet place for your thoughts'}
       </h2>
-      <p className="mt-1 max-w-[230px] text-[11.5px] leading-relaxed text-neutral-400 dark:text-neutral-500">
+      <p className="mt-1 max-w-[230px] text-[11.5px] leading-relaxed text-ink-400 dark:text-ink-500">
         {hasNotes
           ? 'Pick a note from your list or start a fresh one.'
           : 'Capture an idea while you read. Everything stays on this device.'}
@@ -119,7 +119,7 @@ function EmptyState({
       <button
         type="button"
         onClick={hasNotes ? onBrowse : onCreate}
-        className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-[11.5px] font-medium text-white outline-none transition-colors hover:bg-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/70 focus-visible:ring-offset-2 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:focus-visible:ring-offset-neutral-900"
+        className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-[11.5px] font-medium text-white outline-none transition-colors hover:bg-brand-500 focus-visible:ring-2 focus-visible:ring-brand-500/70 focus-visible:ring-offset-2 dark:bg-brand-500 dark:hover:bg-brand-400 dark:focus-visible:ring-offset-ink-900"
       >
         <FilePlus2 size={13} strokeWidth={2.2} aria-hidden="true" />
         {hasNotes ? 'Browse notes' : 'Create your first note'}
@@ -561,7 +561,7 @@ export function FloatingPanel({
         top: position.y,
       }}
       className={cx(
-        'keep-notes-panel keep-notes-glass fixed z-[2147483647] flex animate-keep-notes-in flex-col overflow-hidden rounded-[14px] border text-neutral-900 outline-none dark:text-neutral-100',
+        'keep-notes-panel keep-notes-glass fixed z-[2147483647] flex animate-keep-notes-in flex-col overflow-hidden rounded-[14px] border text-ink-900 outline-none dark:text-ink-100',
         isDragging && 'select-none',
         isResizing && 'select-none'
       )}
@@ -582,14 +582,14 @@ export function FloatingPanel({
         <>
           <div className="flex min-h-0 flex-1 flex-col">
             {loadError && (
-              <div className="mx-3 mt-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] leading-snug text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+              <div className="mx-3 mt-2 flex items-start gap-2 rounded-lg border border-accent-200 bg-accent-50 px-2.5 py-2 text-[11px] leading-snug text-accent-800 dark:border-accent-500/30 dark:bg-accent-500/10 dark:text-accent-200">
                 <AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   {loadError}{' '}
                   <button
                     type="button"
                     onClick={() => void reload()}
-                    className="font-semibold underline decoration-amber-500/50 underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-amber-500/60"
+                    className="font-semibold underline decoration-accent-500/50 underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-accent-500/60"
                   >
                     Retry
                   </button>
@@ -607,10 +607,10 @@ export function FloatingPanel({
               title="New note (Ctrl/Cmd + Enter)"
               aria-label="New note"
               className={cx(
-                'absolute z-10 inline-flex items-center rounded-full bg-amber-400 font-bold text-neutral-950 ring-1 ring-amber-600/40 outline-none transition-all hover:-translate-y-0.5 hover:bg-amber-300 focus-visible:ring-2 focus-visible:ring-amber-500/70 focus-visible:ring-offset-2 active:translate-y-0 dark:focus-visible:ring-offset-neutral-900',
+                'absolute z-10 inline-flex items-center rounded-full bg-accent-400 font-bold text-ink-950 ring-1 ring-accent-600/40 outline-none transition-all hover:-translate-y-0.5 hover:bg-accent-300 focus-visible:ring-2 focus-visible:ring-accent-500/70 focus-visible:ring-offset-2 active:translate-y-0 dark:focus-visible:ring-offset-ink-900',
                 compactFab
-                  ? 'bottom-11 right-3 h-9 gap-1.5 px-4 text-[12px] shadow-[0_4px_12px_rgba(217,119,6,0.45)]'
-                  : 'bottom-12 right-4 h-12 gap-2 px-6 text-[14px] shadow-[0_6px_16px_rgba(217,119,6,0.4)] hover:shadow-[0_8px_20px_rgba(217,119,6,0.5)]'
+                  ? 'bottom-11 right-3 h-9 gap-1.5 px-4 text-[12px] shadow-[0_4px_12px_rgba(6,141,157,0.45)]'
+                  : 'bottom-12 right-4 h-12 gap-2 px-6 text-[14px] shadow-[0_6px_16px_rgba(6,141,157,0.4)] hover:shadow-[0_8px_20px_rgba(6,141,157,0.5)]'
               )}
             >
               <Plus size={compactFab ? 16 : 20} strokeWidth={2.8} aria-hidden="true" />
@@ -618,7 +618,7 @@ export function FloatingPanel({
             </button>
           )}
 
-          <footer className="flex h-9 shrink-0 items-center justify-between gap-2 border-t border-neutral-200/80 px-3 dark:border-neutral-800">
+          <footer className="flex h-9 shrink-0 items-center justify-between gap-2 border-t border-ink-200/80 px-3 dark:border-ink-800">
             <div className="min-w-0">
               {view === 'editor' && selectedNote ? (
                 <SaveStatus
@@ -627,7 +627,7 @@ export function FloatingPanel({
                   onRetry={() => void retrySave()}
                 />
               ) : (
-                <span className="text-[10.5px] text-neutral-400 dark:text-neutral-500">
+                <span className="text-[10.5px] text-ink-400 dark:text-ink-500">
                   {noteCountLabel}
                 </span>
               )}
@@ -639,7 +639,7 @@ export function FloatingPanel({
                   type="button"
                   onClick={handleCreate}
                   title="New note (Ctrl/Cmd + Enter)"
-                  className="inline-flex h-6 items-center gap-1 rounded-md bg-amber-400 px-2 text-[11px] font-semibold text-neutral-900 outline-none transition-colors hover:bg-amber-300 focus-visible:ring-2 focus-visible:ring-amber-500/70"
+                  className="inline-flex h-6 items-center gap-1 rounded-md bg-accent-400 px-2 text-[11px] font-semibold text-ink-900 outline-none transition-colors hover:bg-accent-300 focus-visible:ring-2 focus-visible:ring-accent-500/70"
                 >
                   <Plus size={12} strokeWidth={2.4} aria-hidden="true" />
                   New Note
@@ -655,7 +655,7 @@ export function FloatingPanel({
           key={toast.key}
           role="status"
           aria-live="polite"
-          className="pointer-events-none absolute bottom-12 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full bg-neutral-900/95 px-3 py-1.5 text-[11px] font-medium text-white shadow-lg animate-keep-notes-in dark:bg-neutral-100 dark:text-neutral-900"
+          className="pointer-events-none absolute bottom-12 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full bg-ink-900/95 px-3 py-1.5 text-[11px] font-medium text-white shadow-lg animate-keep-notes-in dark:bg-ink-100 dark:text-ink-900"
         >
           {toast.text}
         </div>
