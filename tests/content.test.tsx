@@ -7,7 +7,7 @@ vi.mock('../src/App', () => ({ default: () => null }))
 const ROOT_ID = 'keep-notes-extension-root'
 const RUNTIME_ID = 'test-extension-id'
 
-type ContentModule = typeof import('../src/content/content')
+type ContentModule = typeof import('../src/content/mountPanel')
 
 interface ContentHarness {
   module: ContentModule
@@ -26,12 +26,16 @@ async function loadContentScript(withChrome = true): Promise<ContentHarness> {
       ...storageChrome,
       runtime: { id: RUNTIME_ID, onMessage },
     })
-    return { module: await import('../src/content/content'), onMessage, attachShadow }
+    const module = await import('../src/content/mountPanel')
+    module.mountWhenReady()
+    return { module, onMessage, attachShadow }
   }
 
   vi.stubGlobal('chrome', undefined)
+  const module = await import('../src/content/mountPanel')
+  module.mountWhenReady()
   return {
-    module: await import('../src/content/content'),
+    module,
     onMessage: { addListener: vi.fn() },
     attachShadow,
   }

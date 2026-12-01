@@ -28,7 +28,7 @@ export interface Note {
   updatedAt: number
 }
 
-export type ThemeMode = 'light' | 'dark' | 'system'
+export type ThemeMode = 'light' | 'dark'
 
 export interface PanelPosition {
   x: number
@@ -55,7 +55,7 @@ export type PanelView = 'editor' | 'list'
 export type NoteFilter = 'all' | 'pinned'
 
 export const DEFAULT_SETTINGS: KeepNotesSettings = {
-  theme: 'system',
+  theme: 'light',
   panelPosition: null,
   panelSize: null,
   panelMinimized: false,

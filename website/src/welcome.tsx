@@ -70,7 +70,7 @@ function Welcome() {
             />
             <div className="flex gap-4 p-6">
               <span
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-note-400 font-bold text-note-900"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 font-bold text-white dark:bg-brand-500"
                 aria-hidden="true"
               >
                 {index + 1}
@@ -84,7 +84,7 @@ function Welcome() {
         ))}
       </ol>
 
-      <p className="mt-8 rounded-xl bg-note-100 p-4 text-sm dark:bg-zinc-900">
+      <p className="mt-8 rounded-xl bg-brand-50 p-4 text-sm text-ink-800 dark:bg-brand-500/10 dark:text-ink-200">
         Keep Notes cannot run on Chrome&apos;s own pages (like chrome://settings) or the Chrome Web Store. Open any
         regular website and it will work.
       </p>

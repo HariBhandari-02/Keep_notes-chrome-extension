@@ -119,7 +119,7 @@ export function NoteEditor({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="mx-3 border-b border-neutral-300/80 px-1 pt-3 dark:border-white/15">
+      <div className="mx-3 border-b border-ink-300/80 px-1 pt-3 dark:border-white/15">
         <input
           ref={titleRef}
           type="text"
@@ -131,17 +131,17 @@ export function NoteEditor({
           aria-label="Note title"
           maxLength={MAX_NOTE_TITLE_LENGTH}
           spellCheck={false}
-          className="w-full rounded-md border-0 bg-transparent px-0.5 text-[17px] font-semibold leading-6 tracking-[-0.015em] text-neutral-900 outline-none placeholder:font-medium placeholder:text-neutral-400 focus-visible:ring-2 focus-visible:ring-indigo-500/40 dark:text-neutral-50 dark:placeholder:text-neutral-500"
+          className="w-full rounded-md border-0 bg-transparent px-0.5 text-[17px] font-semibold leading-6 tracking-[-0.015em] text-ink-900 outline-none placeholder:font-medium placeholder:text-ink-400 dark:text-ink-50 dark:placeholder:text-ink-500"
         />
 
-        <div className="mt-1 flex items-center justify-between gap-3 pb-2.5 text-[10.5px] text-neutral-400 dark:text-neutral-500">
+        <div className="mt-1 flex items-center justify-between gap-3 pb-2.5 text-[10.5px] text-ink-400 dark:text-ink-500">
           <span className="truncate">Edited {formatRelativeTime(note.updatedAt)}</span>
           <button
             type="button"
             onMouseDown={(event) => event.preventDefault()}
             onClick={handleAddSelection}
             title="Add the current page text selection to this note, with a link back to this page"
-            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-medium text-indigo-600 outline-none transition-colors hover:border-indigo-300 hover:bg-indigo-100 hover:text-indigo-700 active:bg-indigo-200 focus-visible:ring-2 focus-visible:ring-indigo-500/70 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:border-indigo-400/50 dark:hover:bg-indigo-500/20 dark:hover:text-indigo-200"
+            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-brand-200 bg-brand-50 px-2 py-1 text-[11px] font-medium text-brand-600 outline-none transition-colors hover:border-brand-300 hover:bg-brand-100 hover:text-brand-700 active:bg-brand-200 focus-visible:ring-2 focus-visible:ring-brand-500/70 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:border-brand-400/50 dark:hover:bg-brand-500/20 dark:hover:text-brand-200"
           >
             <ClipboardPlus size={12.5} strokeWidth={2.2} aria-hidden="true" />
             Add selected text

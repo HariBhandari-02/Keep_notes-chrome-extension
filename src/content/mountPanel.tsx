@@ -78,7 +78,8 @@ function registerMessageHandler(): void {
   })
 }
 
-function mount(): void {
+/** Mounts the panel into the page (once per page). Called from the WXT content entrypoint. */
+export function mountPanel(): void {
   if (window[CONTENT_FLAG]) return
   window[CONTENT_FLAG] = true
 
@@ -122,8 +123,10 @@ function mount(): void {
   }
 }
 
-if (document.documentElement) {
-  mount()
-} else {
-  document.addEventListener('DOMContentLoaded', mount, { once: true })
+export function mountWhenReady(): void {
+  if (document.documentElement) {
+    mountPanel()
+  } else {
+    document.addEventListener('DOMContentLoaded', mountPanel, { once: true })
+  }
 }
