@@ -35,9 +35,9 @@ describe('Keep Notes panel', () => {
 
     render(<App getPageSelection={() => ''} />)
 
-    expect(await screen.findByText('A quiet place for your thoughts')).toBeTruthy()
+    expect(await screen.findByText('No notes yet')).toBeTruthy()
 
-    await user.click(screen.getByRole('button', { name: 'Create your first note' }))
+    await user.click(screen.getByRole('button', { name: 'New note' }))
 
     const content = await screen.findByRole('textbox', { name: 'Note content' })
     expect(content).toBeTruthy()
@@ -97,7 +97,7 @@ describe('Keep Notes panel', () => {
     const user = userEvent.setup()
     const { container } = render(<App getPageSelection={() => ''} />)
 
-    await screen.findByText('A quiet place for your thoughts')
+    await screen.findByText('No notes yet')
     expect(container.querySelectorAll('.keep-notes-resize-handle')).toHaveLength(8)
 
     await user.click(screen.getByRole('button', { name: 'Minimize Keep Notes' }))
@@ -132,8 +132,10 @@ describe('Keep Notes panel', () => {
     }
 
     __resetPanelBusForTests()
+    const user = userEvent.setup()
     render(<App getPageSelection={() => ''} />)
 
+    await user.click(await screen.findByRole('button', { name: 'Show note editor' }))
     const content = await screen.findByRole('textbox', { name: 'Note content' })
     expect(content.textContent).toBe(existing.content)
 
@@ -146,8 +148,8 @@ describe('Keep Notes panel', () => {
     const user = userEvent.setup()
 
     render(<App getPageSelection={() => ''} />)
-    await screen.findByText('A quiet place for your thoughts')
-    await user.click(screen.getByRole('button', { name: 'Create your first note' }))
+    await screen.findByText('No notes yet')
+    await user.click(screen.getByRole('button', { name: 'New note' }))
 
     const content = await screen.findByRole('textbox', { name: 'Note content' })
     await user.type(content, 'Flush me')
@@ -156,6 +158,7 @@ describe('Keep Notes panel', () => {
     await waitFor(() => expect(storedNotes(fake.data)).toHaveLength(1))
 
     panelBus.open()
+    await user.click(await screen.findByRole('button', { name: 'Show note editor' }))
     await screen.findByRole('textbox', { name: 'Note content' })
 
     window.dispatchEvent(new Event('pagehide'))
@@ -180,7 +183,7 @@ describe('Keep Notes panel', () => {
     const user = userEvent.setup()
 
     render(<App getPageSelection={() => ''} />)
-    await screen.findByText('A quiet place for your thoughts')
+    await screen.findByText('No notes yet')
 
     const panel = document.querySelector('[data-keep-notes-panel]') as HTMLElement
     fireEvent.keyDown(panel, { key: 'Enter', ctrlKey: true })
@@ -193,8 +196,7 @@ describe('Keep Notes panel', () => {
     await waitFor(() => expect(panelBus.getSnapshot().visible).toBe(false))
 
     panelBus.open()
-    await screen.findByRole('textbox', { name: 'Note content' })
-    await user.click(screen.getByRole('button', { name: 'Show notes list' }))
+    await screen.findByRole('button', { name: 'Show note editor' })
     await user.click(screen.getByRole('button', { name: 'Note actions' }))
     await user.click(screen.getByRole('menuitem', { name: 'Delete note' }))
     expect(screen.getByText('Delete this note?')).toBeTruthy()
@@ -213,7 +215,7 @@ describe('Keep Notes panel', () => {
     const now = Date.now()
 
     render(<App getPageSelection={() => ''} />)
-    await screen.findByRole('button', { name: 'Create your first note' })
+    await screen.findByText('No notes yet')
 
     fake.data[`${NOTE_KEY_PREFIX}other-tab`] = {
       id: 'other-tab',
@@ -227,7 +229,6 @@ describe('Keep Notes panel', () => {
     await user.click(screen.getByRole('button', { name: 'Refresh notes' }))
     expect(await screen.findByText('Notes refreshed')).toBeTruthy()
 
-    await user.click(screen.getByRole('button', { name: 'Show notes list' }))
     expect(await screen.findByText('From another tab')).toBeTruthy()
 
     fake.get.mockRejectedValueOnce(new Error('read failed'))
@@ -258,8 +259,7 @@ describe('Keep Notes panel', () => {
     }
 
     render(<App getPageSelection={() => ''} />)
-    await screen.findByRole('textbox', { name: 'Note content' })
-    await user.click(screen.getByRole('button', { name: 'Show notes list' }))
+    await screen.findByText('Older note')
     expect(screen.queryByText(/Pinned \(/)).toBeNull()
 
     const olderItem = screen.getByText('Older note').closest('li') as HTMLElement
@@ -312,8 +312,7 @@ describe('Keep Notes panel', () => {
     }
 
     render(<App getPageSelection={() => ''} />)
-    await screen.findByRole('textbox', { name: 'Note content' })
-    await user.click(screen.getByRole('button', { name: 'Show notes list' }))
+    await screen.findByText('Older note')
 
     const allTab = screen.getByRole('tab', { name: 'All notes' })
     const pinnedTab = screen.getByRole('tab', { name: 'Pinned notes' })
@@ -375,8 +374,8 @@ describe('Keep Notes panel', () => {
     const user = userEvent.setup()
 
     render(<App getPageSelection={() => ''} />)
-    await screen.findByText('A quiet place for your thoughts')
-    await user.click(screen.getByRole('button', { name: 'Create your first note' }))
+    await screen.findByText('No notes yet')
+    await user.click(screen.getByRole('button', { name: 'New note' }))
 
     const content = await screen.findByRole('textbox', { name: 'Note content' })
     await user.type(content, 'Unsaved words')
@@ -398,7 +397,7 @@ describe('Keep Notes panel', () => {
     const user = userEvent.setup()
 
     render(<App getPageSelection={() => ''} />)
-    await screen.findByText('A quiet place for your thoughts')
+    await screen.findByText('No notes yet')
 
     await user.click(screen.getByRole('button', { name: /Theme: Light/ }))
     await user.click(screen.getByRole('button', { name: /Theme: Dark/ }))
@@ -411,8 +410,8 @@ describe('Keep Notes panel', () => {
     const user = userEvent.setup()
 
     render(<App getPageSelection={() => ''} />)
-    await screen.findByText('A quiet place for your thoughts')
-    await user.click(screen.getByRole('button', { name: 'Create your first note' }))
+    await screen.findByText('No notes yet')
+    await user.click(screen.getByRole('button', { name: 'New note' }))
 
     const content = await screen.findByRole('textbox', { name: 'Note content' })
     await user.type(content, 'Automatic title from content{enter}More text')

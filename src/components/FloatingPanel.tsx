@@ -200,6 +200,40 @@ function usePanelKeydown({
   }, [handleClose, panelRef])
 }
 
+interface NoteCountInput {
+  view: PanelView
+  query: string
+  listFilter: NoteFilter
+  total: number
+  shown: number
+}
+
+// The tab filter outlives the list view, so only narrow the count while the list is showing.
+function getNoteCountLabel({ view, query, listFilter, total, shown }: NoteCountInput): string {
+  const narrowed = view === 'list' && (query.length > 0 || listFilter === 'pinned')
+  const count = narrowed ? `${shown} of ${total}` : `${total}`
+  return `${count} ${total === 1 ? 'note' : 'notes'}`
+}
+
+interface PanelResizeProps {
+  minWidth?: number
+  maxWidth?: number
+  minHeight?: number
+  maxHeight?: number
+  enable?: Enable | false
+}
+
+function getResizeProps(minimized: boolean, limits: ResizeLimits): PanelResizeProps {
+  if (minimized) return { enable: false }
+  return {
+    minWidth: limits.minWidth,
+    maxWidth: limits.maxWidth,
+    minHeight: limits.minHeight,
+    maxHeight: limits.maxHeight,
+    enable: RESIZE_ENABLE,
+  }
+}
+
 export function FloatingPanel({
   store,
   panelState,
@@ -471,12 +505,13 @@ export function FloatingPanel({
     handleCancelDelete,
   })
 
-  // The tab filter outlives the list view, so only narrow the count while the list is showing.
-  const listNarrowed = view === 'list' && (query.length > 0 || listFilter === 'pinned')
-  const countSuffix = listNarrowed ? ` of ${notes.length}` : ''
-  const noteCountLabel = `${listNarrowed ? filteredNotes.length : notes.length}${countSuffix} ${
-    notes.length === 1 ? 'note' : 'notes'
-  }`
+  const noteCountLabel = getNoteCountLabel({
+    view,
+    query,
+    listFilter,
+    total: notes.length,
+    shown: filteredNotes.length,
+  })
 
   // Floating "New Note" pill on the list/empty screens; the editor keeps a compact footer button
   // so it never covers the text being written.
@@ -525,20 +560,7 @@ export function FloatingPanel({
     )
   }
 
-  const resizeProps: {
-    minWidth?: number
-    maxWidth?: number
-    minHeight?: number
-    maxHeight?: number
-    enable?: Enable | false
-  } = { enable: false }
-  if (!minimized) {
-    resizeProps.minWidth = resizeLimits.minWidth
-    resizeProps.maxWidth = resizeLimits.maxWidth
-    resizeProps.minHeight = resizeLimits.minHeight
-    resizeProps.maxHeight = resizeLimits.maxHeight
-    resizeProps.enable = RESIZE_ENABLE
-  }
+  const resizeProps = getResizeProps(minimized, resizeLimits)
 
   return (
     <Resizable

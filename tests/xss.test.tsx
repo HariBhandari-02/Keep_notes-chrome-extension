@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import App from '../src/App'
 import { NoteEditor } from '../src/components/NoteEditor'
@@ -96,8 +97,10 @@ describe('untrusted note rendering', () => {
     fake.data[`${NOTE_KEY_PREFIX}xss-note`] = makeNote(payload)
     fake.data[SETTINGS_KEY] = { selectedNoteId: 'xss-note' }
 
+    const user = userEvent.setup()
     const { container } = render(<App getPageSelection={() => ''} />)
 
+    await user.click(await screen.findByRole('button', { name: 'Show note editor' }))
     const content = await screen.findByRole('textbox', { name: 'Note content' })
     await waitFor(() => expect(content.textContent).toBe(payload))
     expectNoInjectedMarkup(container)
