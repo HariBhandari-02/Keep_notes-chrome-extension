@@ -1,6 +1,5 @@
 import {
   ChevronRight,
-  FilePlus2,
   Inbox,
   List,
   Pin,
@@ -29,7 +28,6 @@ interface NoteListProps {
   onRequestDelete: (id: string) => void
   onCancelDelete: () => void
   onConfirmDelete: (id: string) => void
-  onCreate: () => void
 }
 
 const FILTER_TABS: ReadonlyArray<{ value: NoteFilter; label: string; Icon: LucideIcon }> = [
@@ -115,7 +113,6 @@ export function NoteList({
   onRequestDelete,
   onCancelDelete,
   onConfirmDelete,
-  onCreate,
 }: Readonly<NoteListProps>) {
   const [pinnedOpen, setPinnedOpen] = useState(true)
   const tabsId = useId()
@@ -301,14 +298,6 @@ export function NoteList({
             ? 'Capture a thought without leaving this page.'
             : 'Create a new note to keep going.'}
         </p>
-        <button
-          type="button"
-          onClick={onCreate}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-[11.5px] font-medium text-white outline-none transition-colors hover:bg-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/70 focus-visible:ring-offset-2 dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:focus-visible:ring-offset-neutral-900"
-        >
-          <FilePlus2 size={13} strokeWidth={2.2} aria-hidden="true" />
-          New note
-        </button>
       </div>
     )
   }

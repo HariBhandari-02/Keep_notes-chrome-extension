@@ -1,7 +1,7 @@
 import type { PanelPosition, PanelSize } from '../types/note'
 
-export const PANEL_WIDTH = 360
-export const PANEL_HEIGHT = 470
+export const PANEL_WIDTH = 340
+export const PANEL_HEIGHT = 340
 export const PANEL_MIN_WIDTH = 300
 export const PANEL_MIN_HEIGHT = 300
 export const PANEL_MARGIN = 12

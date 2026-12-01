@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 import { FloatingPanel } from './components/FloatingPanel'
 import { panelBus } from './content/panelBus'
 import { useNotes } from './hooks/useNotes'
-import { useResolvedTheme } from './hooks/useTheme'
 
 interface AppProps {
   getPageSelection: () => string
@@ -15,7 +14,7 @@ export default function App({ getPageSelection }: Readonly<AppProps>) {
     panelBus.getSnapshot,
     panelBus.getSnapshot
   )
-  const { isDark } = useResolvedTheme(store.settings.theme)
+  const isDark = store.settings.theme === 'dark'
   const handleClose = useCallback(() => panelBus.close(), [])
   const wasVisible = useRef(panelState.visible)
 

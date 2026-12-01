@@ -1,4 +1,4 @@
-import { ChevronUp, Minus, NotebookText, Plus, RefreshCw, X } from 'lucide-react'
+import { ChevronUp, Minus, NotebookText, RefreshCw, X } from 'lucide-react'
 import type { HeaderDragProps } from '../hooks/useDraggable'
 import type { PanelView } from '../types/note'
 import { cx } from '../utils/cx'
@@ -13,7 +13,6 @@ interface PanelHeaderProps {
   dragProps: HeaderDragProps
   onToggleView: () => void
   onRefresh: () => void
-  onNewNote: () => void
   onToggleMinimize: () => void
   onClose: () => void
 }
@@ -26,7 +25,6 @@ export function PanelHeader({
   dragProps,
   onToggleView,
   onRefresh,
-  onNewNote,
   onToggleMinimize,
   onClose,
 }: Readonly<PanelHeaderProps>) {
@@ -73,10 +71,6 @@ export function PanelHeader({
             />
           </IconButton>
         )}
-
-        <IconButton label="New note" title="New note (Ctrl/Cmd + Enter)" variant="soft" onClick={onNewNote}>
-          <Plus size={17} strokeWidth={2.2} aria-hidden="true" />
-        </IconButton>
 
         <span className="mx-0.5 h-5 w-px bg-neutral-200 dark:bg-neutral-700" aria-hidden="true" />
 

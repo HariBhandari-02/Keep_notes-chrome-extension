@@ -131,7 +131,7 @@ export function NoteEditor({
           aria-label="Note title"
           maxLength={MAX_NOTE_TITLE_LENGTH}
           spellCheck={false}
-          className="w-full rounded-md border-0 bg-transparent px-0.5 text-[17px] font-semibold leading-6 tracking-[-0.015em] text-neutral-900 outline-none placeholder:font-medium placeholder:text-neutral-400 focus-visible:ring-2 focus-visible:ring-indigo-500/40 dark:text-neutral-50 dark:placeholder:text-neutral-500"
+          className="w-full rounded-md border-0 bg-transparent px-0.5 text-[17px] font-semibold leading-6 tracking-[-0.015em] text-neutral-900 outline-none placeholder:font-medium placeholder:text-neutral-400 dark:text-neutral-50 dark:placeholder:text-neutral-500"
         />
 
         <div className="mt-1 flex items-center justify-between gap-3 pb-2.5 text-[10.5px] text-neutral-400 dark:text-neutral-500">

@@ -63,7 +63,6 @@ describe('untrusted note rendering', () => {
         onRequestDelete={() => undefined}
         onCancelDelete={() => undefined}
         onConfirmDelete={() => undefined}
-        onCreate={() => undefined}
       />
     )
 

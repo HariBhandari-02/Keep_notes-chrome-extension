@@ -173,7 +173,7 @@ describe('notes storage', () => {
 
     const fallback = await loadSettings()
     expect(fallback).toEqual({
-      theme: 'system',
+      theme: 'light',
       panelPosition: null,
       panelSize: null,
       panelMinimized: false,

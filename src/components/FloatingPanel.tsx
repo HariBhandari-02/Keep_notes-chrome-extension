@@ -1,4 +1,4 @@
-import { AlertTriangle, FilePlus2, NotebookPen } from 'lucide-react'
+import { AlertTriangle, FilePlus2, NotebookPen, Plus } from 'lucide-react'
 import {
   Resizable,
   type Enable,
@@ -48,6 +48,9 @@ interface ToastState {
   key: number
   text: string
 }
+
+const FAB_COMPACT_WIDTH = 360
+const FAB_COMPACT_HEIGHT = 380
 
 const RESIZE_ENABLE: Enable = {
   top: true,
@@ -228,7 +231,7 @@ export function FloatingPanel({
     refresh,
   } = store
 
-  const [view, setView] = useState<PanelView>('editor')
+  const [view, setView] = useState<PanelView>('list')
   const [query, setQuery] = useState('')
   const [listFilter, setListFilter] = useState<NoteFilter>('all')
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
@@ -475,6 +478,12 @@ export function FloatingPanel({
     notes.length === 1 ? 'note' : 'notes'
   }`
 
+  // Floating "New Note" pill on the list/empty screens; the editor keeps a compact footer button
+  // so it never covers the text being written.
+  const showFab = !minimized && (view === 'list' || !selectedNote)
+  // Small panels get a smaller pill so it doesn't crowd the content.
+  const compactFab = panelSize.width < FAB_COMPACT_WIDTH || panelSize.height < FAB_COMPACT_HEIGHT
+
   let panelContent: ReactNode
   if (view === 'list') {
     panelContent = (
@@ -492,7 +501,6 @@ export function FloatingPanel({
         onRequestDelete={setConfirmDeleteId}
         onCancelDelete={handleCancelDelete}
         onConfirmDelete={handleConfirmDelete}
-        onCreate={handleCreate}
       />
     )
   } else if (selectedNote) {
@@ -566,7 +574,6 @@ export function FloatingPanel({
         dragProps={headerDragProps}
         onToggleView={handleToggleView}
         onRefresh={handleRefresh}
-        onNewNote={handleCreate}
         onToggleMinimize={handleToggleMinimize}
         onClose={handleClose}
       />
@@ -593,6 +600,24 @@ export function FloatingPanel({
             {panelContent}
           </div>
 
+          {showFab && (
+            <button
+              type="button"
+              onClick={handleCreate}
+              title="New note (Ctrl/Cmd + Enter)"
+              aria-label="New note"
+              className={cx(
+                'absolute z-10 inline-flex items-center rounded-full bg-amber-400 font-bold text-neutral-950 ring-1 ring-amber-600/40 outline-none transition-all hover:-translate-y-0.5 hover:bg-amber-300 focus-visible:ring-2 focus-visible:ring-amber-500/70 focus-visible:ring-offset-2 active:translate-y-0 dark:focus-visible:ring-offset-neutral-900',
+                compactFab
+                  ? 'bottom-11 right-3 h-9 gap-1.5 px-4 text-[12px] shadow-[0_4px_12px_rgba(217,119,6,0.45)]'
+                  : 'bottom-12 right-4 h-12 gap-2 px-6 text-[14px] shadow-[0_6px_16px_rgba(217,119,6,0.4)] hover:shadow-[0_8px_20px_rgba(217,119,6,0.5)]'
+              )}
+            >
+              <Plus size={compactFab ? 16 : 20} strokeWidth={2.8} aria-hidden="true" />
+              New Note
+            </button>
+          )}
+
           <footer className="flex h-9 shrink-0 items-center justify-between gap-2 border-t border-neutral-200/80 px-3 dark:border-neutral-800">
             <div className="min-w-0">
               {view === 'editor' && selectedNote ? (
@@ -607,7 +632,20 @@ export function FloatingPanel({
                 </span>
               )}
             </div>
-            <ThemeToggle theme={settings.theme} onChange={setTheme} />
+            <div className="flex shrink-0 items-center gap-1.5">
+              <ThemeToggle theme={settings.theme} onChange={setTheme} />
+              {!showFab && (
+                <button
+                  type="button"
+                  onClick={handleCreate}
+                  title="New note (Ctrl/Cmd + Enter)"
+                  className="inline-flex h-6 items-center gap-1 rounded-md bg-amber-400 px-2 text-[11px] font-semibold text-neutral-900 outline-none transition-colors hover:bg-amber-300 focus-visible:ring-2 focus-visible:ring-amber-500/70"
+                >
+                  <Plus size={12} strokeWidth={2.4} aria-hidden="true" />
+                  New Note
+                </button>
+              )}
+            </div>
           </footer>
         </>
       )}

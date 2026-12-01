@@ -400,11 +400,10 @@ describe('Keep Notes panel', () => {
     render(<App getPageSelection={() => ''} />)
     await screen.findByText('A quiet place for your thoughts')
 
-    await user.click(screen.getByRole('button', { name: /Theme: System/ }))
     await user.click(screen.getByRole('button', { name: /Theme: Light/ }))
     await user.click(screen.getByRole('button', { name: /Theme: Dark/ }))
 
-    expect(screen.getByRole('button', { name: /Theme: System/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Theme: Light/ })).toBeTruthy()
   })
 
   it('resumes automatic titles after a custom title is cleared', async () => {

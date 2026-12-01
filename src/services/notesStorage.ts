@@ -149,7 +149,7 @@ export function normalizeSettings(raw: unknown): KeepNotesSettings {
   if (!isRecord(raw)) return { ...DEFAULT_SETTINGS }
 
   const theme: ThemeMode =
-    raw.theme === 'light' || raw.theme === 'dark' || raw.theme === 'system'
+    raw.theme === 'light' || raw.theme === 'dark'
       ? raw.theme
       : DEFAULT_SETTINGS.theme
 
