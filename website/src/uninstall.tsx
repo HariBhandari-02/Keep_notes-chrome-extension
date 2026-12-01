@@ -27,7 +27,7 @@ function FeedbackForm() {
       <iframe
         title="Keep Notes uninstall feedback form"
         src={src}
-        className="h-[720px] w-full rounded-2xl border border-note-200 bg-white dark:border-zinc-800"
+        className="h-[720px] w-full rounded-2xl border border-ink-200 bg-white dark:border-ink-700"
         loading="lazy"
         referrerPolicy="no-referrer"
       >

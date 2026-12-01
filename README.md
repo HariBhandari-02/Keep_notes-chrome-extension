@@ -210,7 +210,8 @@ The suite covers:
 ```text
 .
 ├── assets/
-│   └── icon-source.png         # master artwork for the extension icons
+│   ├── icon-source.png         # master artwork for the extension icons
+│   └── icons/                  # 64, 256, 512 px PNGs for store listings
 ├── public/
 │   └── icons/                  # 16, 32, 48, 128 px PNGs
 ├── scripts/
@@ -255,7 +256,7 @@ The content bundle imports the compiled Tailwind CSS as an inline string and ins
 
 ## Icon regeneration (optional)
 
-The PNG icons are committed and generated from `assets/icon-source.png`. The 128 px icon uses the full artwork; 16, 32 and 48 px use just the sticky note, since the lettering is unreadable at those sizes. The panel header shows the same note as an inline SVG ([src/components/BrandMark.tsx](src/components/BrandMark.tsx)), so update it too if the artwork changes. To regenerate the PNGs:
+The PNG icons are committed and generated from `assets/icon-source.png`. One run writes every copy: the extension icons in `public/icons/` (16, 32, 48, 128), the website's favicon and header logo in `website/public/icons/` (32, 48, 128, used by the welcome, uninstall, privacy and home pages), and store-listing sizes in `assets/icons/` (64, 256, 512). The panel header shows the same artwork as an inline SVG ([src/components/BrandMark.tsx](src/components/BrandMark.tsx)), so update it too if the artwork changes. To regenerate the PNGs:
 
 ```bash
 python3 -m pip install pillow
