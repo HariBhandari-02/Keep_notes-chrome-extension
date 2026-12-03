@@ -12,7 +12,7 @@ const required = [
   'icons/icon48.png',
   'icons/icon128.png',
 ]
-const allowedPermissions = new Set(['storage', 'activeTab', 'scripting'])
+const allowedPermissions = new Set(['storage', 'activeTab', 'scripting', 'declarativeContent'])
 const forbiddenScriptPatterns = [
   /\beval\s*\(/,
   /\bnew\s+Function\b/,

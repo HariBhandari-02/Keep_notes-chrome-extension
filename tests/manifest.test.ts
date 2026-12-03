@@ -17,7 +17,7 @@ describe('manifest', () => {
   })
 
   it('requests only the permissions needed for the floating panel', () => {
-    expect(manifest.permissions).toEqual(['storage', 'activeTab', 'scripting'])
+    expect(manifest.permissions).toEqual(['storage', 'activeTab', 'scripting', 'declarativeContent'])
     expect(manifest.host_permissions).toBeUndefined()
     expect(manifest.content_scripts).toBeUndefined()
   })

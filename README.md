@@ -101,15 +101,16 @@ Useful scripts:
 
 ## How permissions work
 
-Keep Notes requests only three permissions, with no host permissions:
+Keep Notes requests only four permissions, with no host permissions:
 
 - **`storage`** — saves notes and settings in `chrome.storage.local`.
 - **`activeTab`** — grants temporary access to the active tab only after you click the extension icon or use the keyboard command.
 - **`scripting`** — injects `content-scripts/content.js` into that active tab on demand.
+- **`declarativeContent`** — lets Chrome grey out the toolbar icon on pages where Keep Notes cannot run, without reading your tabs' URLs.
 
 There is intentionally no `content_scripts` entry and no `<all_urls>` host permission. The content script is injected only when you invoke the extension, which keeps the extension idle on pages you never use it on.
 
-Chrome does not allow extensions to inject scripts into internal pages such as `chrome://settings`, `chrome://extensions`, or the Chrome Web Store. Keep Notes catches that case and shows a red `!` badge with an explanatory tooltip instead of failing silently.
+Chrome does not allow extensions to inject scripts into internal pages such as `chrome://settings`, `chrome://extensions`, or the Chrome Web Store. The toolbar icon is greyed out (disabled) on those pages. If the panel still cannot open, for example via the keyboard shortcut, Keep Notes shows a red `!` badge with an explanatory tooltip instead of failing silently.
 
 ## Where notes are stored
 
@@ -160,7 +161,7 @@ Titles are automatic until you edit the title field. Typing a title makes it cus
 - Note content is rendered as escaped React text in the list and as a plain `<textarea>` in the editor. `dangerouslySetInnerHTML`, `eval`, `new Function`, inline scripts, and remote executable code are not used.
 - The panel is mounted in a **closed** Shadow DOM so page CSS cannot leak in and page scripts cannot normally traverse the panel's DOM. Shadow DOM is a defense-in-depth and style-isolation mechanism, not a formal security boundary; notes are rendered in the same renderer process as the page.
 - All executable code is bundled locally. The production manifest declares `script-src 'self'; object-src 'self'; base-uri 'none'; form-action 'none'`.
-- Permissions are limited to `storage`, `activeTab`, and `scripting`, with no host permissions, content-script declarations, `web_accessible_resources`, or `externally_connectable`.
+- Permissions are limited to `storage`, `activeTab`, `scripting`, and `declarativeContent`, with no host permissions, content-script declarations, `web_accessible_resources`, or `externally_connectable`.
 - Selected page text is read only in response to the **Add selected text** action, is treated as untrusted text, and is size-limited.
 - The content script accepts only three background messages (`PING`, `OPEN_PANEL`, `TOGGLE_PANEL`), rejects unknown message shapes and extra fields, and verifies `sender.id` matches this extension while rejecting content-script senders. No external message handler is registered.
 - The background worker only injects `content-scripts/content.js` into `http:`, `https:`, and `file:` URLs. It refuses browser-internal pages, extension pages, `javascript:`, `data:`, `blob:`, malformed URLs, and the Chrome Web Store.

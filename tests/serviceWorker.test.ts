@@ -17,6 +17,11 @@ interface Harness {
     setBadgeBackgroundColor: ReturnType<typeof vi.fn>
     setBadgeText: ReturnType<typeof vi.fn>
     setTitle: ReturnType<typeof vi.fn>
+    disable: ReturnType<typeof vi.fn>
+  }
+  declarativeContent: {
+    removeRules: ReturnType<typeof vi.fn>
+    addRules: ReturnType<typeof vi.fn>
   }
 }
 
@@ -48,6 +53,17 @@ async function loadServiceWorker(): Promise<Harness> {
     setBadgeBackgroundColor: vi.fn(async () => undefined),
     setBadgeText: vi.fn(async () => undefined),
     setTitle: vi.fn(async () => undefined),
+    disable: vi.fn(async () => undefined),
+  }
+  const declarativeContent = {
+    onPageChanged: {
+      removeRules: vi.fn(async () => undefined),
+      addRules: vi.fn(async () => undefined),
+    },
+    PageStateMatcher: class {
+      constructor(public options: unknown) {}
+    },
+    ShowAction: class {},
   }
   const commands = {
     onCommand: {
@@ -60,6 +76,7 @@ async function loadServiceWorker(): Promise<Harness> {
   vi.stubGlobal('chrome', {
     action,
     commands,
+    declarativeContent,
     runtime,
     tabs: { sendMessage, query, create: createTab },
     scripting: { executeScript },
@@ -78,6 +95,7 @@ async function loadServiceWorker(): Promise<Harness> {
     createTab,
     setUninstallURL,
     action,
+    declarativeContent: declarativeContent.onPageChanged,
   }
 }
 
@@ -107,6 +125,35 @@ describe('service worker', () => {
 
     expect(harness.createTab).not.toHaveBeenCalled()
     expect(harness.setUninstallURL).toHaveBeenCalledTimes(1)
+  })
+
+  it('disables the icon by default and enables it only on supported schemes', async () => {
+    const harness = await loadServiceWorker()
+
+    harness.install('install')
+
+    await vi.waitFor(() => expect(harness.declarativeContent.addRules).toHaveBeenCalledTimes(1))
+    expect(harness.action.disable).toHaveBeenCalledTimes(1)
+    expect(harness.declarativeContent.removeRules).toHaveBeenCalledTimes(1)
+    const [rules] = harness.declarativeContent.addRules.mock.calls[0] as [
+      { conditions: { options: { pageUrl: { schemes: string[] } } }[]; actions: unknown[] }[],
+    ]
+    expect(rules).toHaveLength(1)
+    expect(rules[0].conditions.map((c) => c.options.pageUrl.schemes[0]).sort()).toEqual([
+      'file',
+      'http',
+      'https',
+    ])
+    expect(rules[0].actions).toHaveLength(1)
+  })
+
+  it('survives failures when configuring icon availability', async () => {
+    const harness = await loadServiceWorker()
+    harness.action.disable.mockRejectedValueOnce(new Error('unsupported'))
+
+    expect(() => harness.install('install')).not.toThrow()
+    await Promise.resolve()
+    expect(harness.createTab).toHaveBeenCalled()
   })
 
   it('ignores other install reasons', async () => {
