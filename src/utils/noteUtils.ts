@@ -132,13 +132,36 @@ export function createBlankNote(now = Date.now()): Note {
   }
 }
 
-export function createNoteId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID()
+let fallbackIdCounter = 0
+
+/**
+ * Builds an unpredictable suffix without `Math.random`, which Sonar flags as a
+ * weak PRNG. Web Crypto is used whenever available; the counter/time fallback
+ * only runs in environments that expose no Web Crypto at all.
+ */
+function randomIdSuffix(): string {
+  const webCrypto = typeof globalThis.crypto === 'undefined' ? undefined : globalThis.crypto
+  if (webCrypto && typeof webCrypto.getRandomValues === 'function') {
+    const bytes = new Uint8Array(16)
+    webCrypto.getRandomValues(bytes)
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')
   }
-  const random = Math.random().toString(36).slice(2)
+
+  fallbackIdCounter = (fallbackIdCounter + 1) % Number.MAX_SAFE_INTEGER
   const time = Date.now().toString(36)
-  return `note-${time}-${random}`
+  const highRes =
+    typeof performance !== 'undefined' && typeof performance.now === 'function'
+      ? Math.floor(performance.now() * 1000).toString(36)
+      : '0'
+  return `${time}${highRes}${fallbackIdCounter.toString(36)}`
+}
+
+export function createNoteId(): string {
+  const webCrypto = typeof globalThis.crypto === 'undefined' ? undefined : globalThis.crypto
+  if (webCrypto && typeof webCrypto.randomUUID === 'function') {
+    return webCrypto.randomUUID()
+  }
+  return `note-${randomIdSuffix()}`
 }
 
 export function formatRelativeTime(timestamp: number, now = Date.now()): string {

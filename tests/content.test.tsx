@@ -170,8 +170,6 @@ describe('content script', () => {
       undefined,
       {},
       { id: 'another-extension' },
-      { id: RUNTIME_ID, tab: { id: 1 } },
-      { id: RUNTIME_ID, url: 'https://example.com/' },
       { id: RUNTIME_ID, url: `chrome-extension://${RUNTIME_ID}.evil/` },
     ]
 

@@ -77,7 +77,7 @@ describe('untrusted note rendering', () => {
       <NoteEditor
         note={makeNote(payload)}
         focusSignal={0}
-        getPageSelection={() => ''}
+        getPageSelection={() => ({ text: '' })}
         onChangeContent={() => undefined}
         onChangeTitle={() => undefined}
         onNotice={() => undefined}
@@ -98,7 +98,7 @@ describe('untrusted note rendering', () => {
     fake.data[SETTINGS_KEY] = { selectedNoteId: 'xss-note' }
 
     const user = userEvent.setup()
-    const { container } = render(<App getPageSelection={() => ''} />)
+    const { container } = render(<App getPageSelection={() => ({ text: '' })} />)
 
     await user.click(await screen.findByRole('button', { name: 'Show note editor' }))
     const content = await screen.findByRole('textbox', { name: 'Note content' })

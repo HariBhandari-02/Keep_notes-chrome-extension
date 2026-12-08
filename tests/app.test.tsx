@@ -33,7 +33,7 @@ describe('Keep Notes panel', () => {
     const fake = installFakeChrome()
     const user = userEvent.setup()
 
-    render(<App getPageSelection={() => ''} />)
+    render(<App getPageSelection={() => ({ text: '' })} />)
 
     expect(await screen.findByText('No notes yet')).toBeTruthy()
 
@@ -95,7 +95,7 @@ describe('Keep Notes panel', () => {
   it('shows resize handles and hides them while minimized', async () => {
     installFakeChrome()
     const user = userEvent.setup()
-    const { container } = render(<App getPageSelection={() => ''} />)
+    const { container } = render(<App getPageSelection={() => ({ text: '' })} />)
 
     await screen.findByText('No notes yet')
     expect(container.querySelectorAll('.keep-notes-resize-handle')).toHaveLength(8)
@@ -109,6 +109,30 @@ describe('Keep Notes panel', () => {
     await waitFor(() =>
       expect(container.querySelectorAll('.keep-notes-resize-handle')).toHaveLength(8)
     )
+  })
+
+  it('collapses to a chat-head bubble that expands on click but not after a drag', async () => {
+    installFakeChrome()
+    const user = userEvent.setup()
+    render(<App getPageSelection={() => ({ text: '' })} />)
+
+    await screen.findByText('No notes yet')
+    await user.click(screen.getByRole('button', { name: 'Minimize Keep Notes' }))
+
+    const bubble = await screen.findByRole('button', { name: 'Expand Keep Notes' })
+    expect(screen.queryByText('Keep Notes')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Close Keep Notes' })).toBeNull()
+    expect(screen.queryByText('No notes yet')).toBeNull()
+
+    fireEvent.pointerDown(bubble, { button: 0, pointerId: 1, clientX: 100, clientY: 100 })
+    fireEvent.pointerMove(bubble, { pointerId: 1, clientX: 160, clientY: 140 })
+    fireEvent.pointerUp(bubble, { pointerId: 1, clientX: 160, clientY: 140 })
+    fireEvent.click(bubble)
+    expect(screen.getByRole('button', { name: 'Expand Keep Notes' })).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: 'Expand Keep Notes' }))
+    expect(await screen.findByText('No notes yet')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Minimize Keep Notes' })).toBeTruthy()
   })
 
   it('restores saved notes and the selected note on reopen', async () => {
@@ -133,7 +157,7 @@ describe('Keep Notes panel', () => {
 
     __resetPanelBusForTests()
     const user = userEvent.setup()
-    render(<App getPageSelection={() => ''} />)
+    render(<App getPageSelection={() => ({ text: '' })} />)
 
     await user.click(await screen.findByRole('button', { name: 'Show note editor' }))
     const content = await screen.findByRole('textbox', { name: 'Note content' })
@@ -147,7 +171,7 @@ describe('Keep Notes panel', () => {
     const fake = installFakeChrome()
     const user = userEvent.setup()
 
-    render(<App getPageSelection={() => ''} />)
+    render(<App getPageSelection={() => ({ text: '' })} />)
     await screen.findByText('No notes yet')
     await user.click(screen.getByRole('button', { name: 'New note' }))
 
@@ -182,7 +206,7 @@ describe('Keep Notes panel', () => {
     installFakeChrome()
     const user = userEvent.setup()
 
-    render(<App getPageSelection={() => ''} />)
+    render(<App getPageSelection={() => ({ text: '' })} />)
     await screen.findByText('No notes yet')
 
     const panel = document.querySelector('[data-keep-notes-panel]') as HTMLElement
@@ -214,7 +238,7 @@ describe('Keep Notes panel', () => {
     const user = userEvent.setup()
     const now = Date.now()
 
-    render(<App getPageSelection={() => ''} />)
+    render(<App getPageSelection={() => ({ text: '' })} />)
     await screen.findByText('No notes yet')
 
     fake.data[`${NOTE_KEY_PREFIX}other-tab`] = {
@@ -258,7 +282,7 @@ describe('Keep Notes panel', () => {
       updatedAt: now - 1000,
     }
 
-    render(<App getPageSelection={() => ''} />)
+    render(<App getPageSelection={() => ({ text: '' })} />)
     await screen.findByText('Older note')
     expect(screen.queryByText(/Pinned \(/)).toBeNull()
 
@@ -311,7 +335,7 @@ describe('Keep Notes panel', () => {
       updatedAt: now - 1000,
     }
 
-    render(<App getPageSelection={() => ''} />)
+    render(<App getPageSelection={() => ({ text: '' })} />)
     await screen.findByText('Older note')
 
     const allTab = screen.getByRole('tab', { name: 'All notes' })
@@ -355,7 +379,7 @@ describe('Keep Notes panel', () => {
     fake.get.mockRejectedValue(new Error('read failed'))
     const user = userEvent.setup()
 
-    render(<App getPageSelection={() => ''} />)
+    render(<App getPageSelection={() => ({ text: '' })} />)
 
     const banner = await screen.findByText(/Some saved data could not be restored/)
     expect(banner).toBeTruthy()
@@ -373,7 +397,7 @@ describe('Keep Notes panel', () => {
     fake.set.mockRejectedValue(new Error('write failed'))
     const user = userEvent.setup()
 
-    render(<App getPageSelection={() => ''} />)
+    render(<App getPageSelection={() => ({ text: '' })} />)
     await screen.findByText('No notes yet')
     await user.click(screen.getByRole('button', { name: 'New note' }))
 
@@ -396,7 +420,7 @@ describe('Keep Notes panel', () => {
     installFakeChrome()
     const user = userEvent.setup()
 
-    render(<App getPageSelection={() => ''} />)
+    render(<App getPageSelection={() => ({ text: '' })} />)
     await screen.findByText('No notes yet')
 
     await user.click(screen.getByRole('button', { name: /Theme: Light/ }))
@@ -409,7 +433,7 @@ describe('Keep Notes panel', () => {
     installFakeChrome()
     const user = userEvent.setup()
 
-    render(<App getPageSelection={() => ''} />)
+    render(<App getPageSelection={() => ({ text: '' })} />)
     await screen.findByText('No notes yet')
     await user.click(screen.getByRole('button', { name: 'New note' }))
 

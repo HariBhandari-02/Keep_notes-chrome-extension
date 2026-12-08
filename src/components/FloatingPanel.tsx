@@ -18,6 +18,7 @@ import {
   type RefObject,
 } from 'react'
 import type { PanelState } from '../content/panelBus'
+import type { SelectionDetails } from '../utils/textFragment'
 import { useDraggable } from '../hooks/useDraggable'
 import type { UseNotesResult } from '../hooks/useNotes'
 import type { NoteFilter, PanelPosition, PanelSize, PanelView } from '../types/note'
@@ -32,6 +33,7 @@ import {
   type ResizeLimits,
 } from '../utils/position'
 import { NoteEditor } from './NoteEditor'
+import { BUBBLE_SIZE, MinimizedBubble } from './MinimizedBubble'
 import { NoteList } from './NoteList'
 import { PanelHeader } from './PanelHeader'
 import { SaveStatus } from './SaveStatus'
@@ -40,7 +42,7 @@ import { ThemeToggle } from './ThemeToggle'
 interface FloatingPanelProps {
   store: UseNotesResult
   panelState: PanelState
-  getPageSelection: () => string
+  getPageSelection: () => SelectionDetails
   onClose: () => void
 }
 
@@ -489,7 +491,9 @@ export function FloatingPanel({
   useEffect(() => {
     if (panelState.focusToken <= 0) return
     if (settings.panelMinimized) setMinimized(false)
-    if (getPageSelection().trim().length > 0) return
+    const selection = getPageSelection() as { text?: string } | string
+    const text = typeof selection === 'string' ? selection : (selection.text ?? '')
+    if (text.trim().length > 0) return
     if (selectedNote) setEditorFocusSignal((value) => value + 1)
   }, [panelState.focusToken])
 
@@ -568,8 +572,8 @@ export function FloatingPanel({
       ref={resizableRef}
       as="section"
       size={{
-        width: panelSize.width,
-        height: minimized ? 'auto' : panelSize.height,
+        width: minimized ? BUBBLE_SIZE : panelSize.width,
+        height: minimized ? BUBBLE_SIZE : panelSize.height,
       }}
       {...resizeProps}
       handleClasses={RESIZE_HANDLE_CLASSES}
@@ -583,25 +587,31 @@ export function FloatingPanel({
         top: position.y,
       }}
       className={cx(
-        'keep-notes-panel keep-notes-glass fixed z-[2147483647] flex animate-keep-notes-in flex-col overflow-hidden rounded-[14px] border text-ink-900 outline-none dark:text-ink-100',
+        'keep-notes-panel fixed z-[2147483647] flex animate-keep-notes-in flex-col overflow-hidden text-ink-900 outline-none dark:text-ink-100',
+        minimized ? 'keep-notes-bubble rounded-full' : 'keep-notes-glass rounded-[14px] border',
         isDragging && 'select-none',
         isResizing && 'select-none'
       )}
     >
-      <PanelHeader
-        view={view}
-        minimized={minimized}
-        isDragging={isDragging}
-        refreshing={refreshing}
-        dragProps={headerDragProps}
-        onToggleView={handleToggleView}
-        onRefresh={handleRefresh}
-        onToggleMinimize={handleToggleMinimize}
-        onClose={handleClose}
-      />
-
-      {!minimized && (
+      {minimized ? (
+        <MinimizedBubble
+          isDragging={isDragging}
+          dragProps={headerDragProps}
+          onExpand={handleToggleMinimize}
+        />
+      ) : (
         <>
+          <PanelHeader
+            view={view}
+            isDragging={isDragging}
+            refreshing={refreshing}
+            dragProps={headerDragProps}
+            onToggleView={handleToggleView}
+            onRefresh={handleRefresh}
+            onToggleMinimize={handleToggleMinimize}
+            onClose={handleClose}
+          />
+
           <div className="flex min-h-0 flex-1 flex-col">
             {loadError && (
               <div className="mx-3 mt-2 flex items-start gap-2 rounded-lg border border-accent-200 bg-accent-50 px-2.5 py-2 text-[11px] leading-snug text-accent-800 dark:border-accent-500/30 dark:bg-accent-500/10 dark:text-accent-200">
@@ -672,7 +682,7 @@ export function FloatingPanel({
         </>
       )}
 
-      {toast && (
+      {toast && !minimized && (
         <div
           key={toast.key}
           role="status"

@@ -3,9 +3,9 @@
  * a sticky note and a pen. Drawn as SVG instead of an <img> so host-page CSP and the ban on
  * web_accessible_resources don't apply.
  */
-export function BrandMark() {
+export function BrandMark({ size = 28 }: Readonly<{ size?: number }>) {
   return (
-    <svg viewBox="0 0 100 100" width="28" height="28" className="shrink-0 drop-shadow-sm" aria-hidden="true">
+    <svg viewBox="0 0 100 100" width={size} height={size} className="shrink-0 drop-shadow-sm" aria-hidden="true">
       <defs>
         <linearGradient id="keep-notes-mark-tile" x1="0.15" y1="0" x2="0.7" y2="1">
           <stop offset="0" stopColor="#a566ff" />

@@ -2,6 +2,10 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import type { PanelPosition } from '../types/note'
 import { PANEL_HEIGHT, PANEL_WIDTH, clampPosition, isInteractiveTarget } from '../utils/position'
 
+function isDragHandleTarget(target: EventTarget | null): boolean {
+  return Boolean((target as Element | null)?.closest?.('[data-drag-handle]'))
+}
+
 interface DragState {
   pointerId: number
   startX: number
@@ -82,13 +86,15 @@ export function useDraggable({ panelRef, initialPosition, onDragEnd }: UseDragga
 
   const onPointerDown = useCallback(
     (event: ReactPointerEvent<HTMLElement>) => {
-      if (event.button !== 0 || isInteractiveTarget(event.target)) return
+      if (event.button !== 0) return
+      // A handle that is itself a button (the minimized bubble) opts in to dragging.
+      if (isInteractiveTarget(event.target) && !isDragHandleTarget(event.target)) return
       const panel = panelRef.current
       if (!panel) return
 
       const rect = panel.getBoundingClientRect()
       event.preventDefault()
-      event.currentTarget.setPointerCapture(event.pointerId)
+      event.currentTarget.setPointerCapture?.(event.pointerId)
 
       dragRef.current = {
         pointerId: event.pointerId,
@@ -135,7 +141,7 @@ export function useDraggable({ panelRef, initialPosition, onDragEnd }: UseDragga
     (event: ReactPointerEvent<HTMLElement>) => {
       const drag = dragRef.current
       if (drag?.pointerId !== event.pointerId) return
-      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
         event.currentTarget.releasePointerCapture(event.pointerId)
       }
       finishDrag(event.pointerId)

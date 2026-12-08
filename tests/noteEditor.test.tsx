@@ -25,7 +25,7 @@ function makeNote(overrides: Partial<Note> = {}): Note {
 interface EditorProps {
   note?: Note
   focusSignal?: number
-  getPageSelection?: () => string
+  getPageSelection?: () => { text: string; prefix?: string; suffix?: string }
   getPageUrl?: () => string
   onChangeContent?: (content: string, marks?: NoteMark[]) => void
   onChangeTitle?: (title: string) => void
@@ -40,7 +40,7 @@ function renderEditor(props: EditorProps = {}) {
     <NoteEditor
       note={props.note ?? makeNote()}
       focusSignal={focusSignal}
-      getPageSelection={props.getPageSelection ?? (() => '')}
+      getPageSelection={props.getPageSelection ?? (() => ({ text: '' }))}
       getPageUrl={props.getPageUrl ?? (() => PAGE_URL)}
       onChangeContent={onChangeContent}
       onChangeTitle={onChangeTitle}
@@ -57,16 +57,19 @@ describe('NoteEditor', () => {
     const onChangeContent = vi.fn()
     const onNotice = vi.fn()
     renderEditor({
-      getPageSelection: () => '  selected words  ',
+      getPageSelection: () => ({ text: '  selected words  ' }),
       onChangeContent,
       onNotice,
     })
 
     fireEvent.click(screen.getByRole('button', { name: /Add selected text/ }))
 
-    expect(onChangeContent).toHaveBeenCalledWith('First line\n\nselected words\n', [
-      { type: 'link', start: 12, end: 26, href: PAGE_URL },
-    ])
+    expect(onChangeContent).toHaveBeenCalledTimes(1)
+    const [content, marks] = onChangeContent.mock.calls[0]
+    expect(content).toBe('First line\n\nselected words\n')
+    expect(marks[0]).toMatchObject({ type: 'link', start: 12, end: 26 })
+    expect(marks[0].href).toContain(PAGE_URL + '#:~:text=')
+    expect(marks[0].href).toContain('selected%20words')
     expect(onNotice).toHaveBeenCalledWith('Selected text added to note')
   })
 
@@ -74,21 +77,22 @@ describe('NoteEditor', () => {
     const onChangeContent = vi.fn()
     renderEditor({
       note: makeNote({ content: 'Bold', marks: [{ type: 'bold', start: 0, end: 4 }] }),
-      getPageSelection: () => 'quote',
+      getPageSelection: () => ({ text: 'quote' }),
       onChangeContent,
     })
 
     fireEvent.click(screen.getByRole('button', { name: /Add selected text/ }))
-    expect(onChangeContent).toHaveBeenCalledWith('Bold\n\nquote\n', [
-      { type: 'bold', start: 0, end: 4 },
-      { type: 'link', start: 6, end: 11, href: PAGE_URL },
-    ])
+    const [content, marks] = onChangeContent.mock.calls[0]
+    expect(content).toBe('Bold\n\nquote\n')
+    expect(marks[0]).toEqual({ type: 'bold', start: 0, end: 4 })
+    expect(marks[1]).toMatchObject({ type: 'link', start: 6, end: 11 })
+    expect(marks[1].href).toContain('#:~:text=quote')
   })
 
   it('adds page text without a link when the page URL is not http(s)', () => {
     const onChangeContent = vi.fn()
     renderEditor({
-      getPageSelection: () => 'local text',
+      getPageSelection: () => ({ text: 'local text' }),
       getPageUrl: () => 'file:///home/user/secret.html',
       onChangeContent,
     })
@@ -123,34 +127,36 @@ describe('NoteEditor', () => {
     const onChangeContent = vi.fn()
     renderEditor({
       note: makeNote({ content: 'First line\n' }),
-      getPageSelection: () => 'next',
+      getPageSelection: () => ({ text: 'next' }),
       onChangeContent,
     })
 
     fireEvent.click(screen.getByRole('button', { name: /Add selected text/ }))
-    expect(onChangeContent).toHaveBeenCalledWith('First line\n\nnext\n', [
-      { type: 'link', start: 12, end: 16, href: PAGE_URL },
-    ])
+    const [content, marks] = onChangeContent.mock.calls[0]
+    expect(content).toBe('First line\n\nnext\n')
+    expect(marks[0]).toMatchObject({ type: 'link', start: 12, end: 16 })
+    expect(marks[0].href).toContain('#:~:text=next')
   })
 
   it('appends to an empty note without a separator', () => {
     const onChangeContent = vi.fn()
     renderEditor({
       note: makeNote({ content: '' }),
-      getPageSelection: () => 'fresh',
+      getPageSelection: () => ({ text: 'fresh' }),
       onChangeContent,
     })
 
     fireEvent.click(screen.getByRole('button', { name: /Add selected text/ }))
-    expect(onChangeContent).toHaveBeenCalledWith('fresh\n', [
-      { type: 'link', start: 0, end: 5, href: PAGE_URL },
-    ])
+    const [content, marks] = onChangeContent.mock.calls[0]
+    expect(content).toBe('fresh\n')
+    expect(marks[0]).toMatchObject({ type: 'link', start: 0, end: 5 })
+    expect(marks[0].href).toContain('#:~:text=fresh')
   })
 
   it('warns when there is no page selection', () => {
     const onChangeContent = vi.fn()
     const onNotice = vi.fn()
-    renderEditor({ getPageSelection: () => '   ', onChangeContent, onNotice })
+    renderEditor({ getPageSelection: () => ({ text: '   ' }), onChangeContent, onNotice })
 
     fireEvent.click(screen.getByRole('button', { name: /Add selected text/ }))
 
@@ -206,13 +212,52 @@ describe('NoteEditor', () => {
     expect(screen.getByRole('toolbar', { name: 'Text formatting' })).toBeTruthy()
   })
 
+  it('includes prefix/suffix context in the text-fragment link when available', () => {
+    const onChangeContent = vi.fn()
+    renderEditor({
+      note: makeNote({ content: '' }),
+      getPageSelection: () => ({
+        text: 'target text',
+        prefix: 'before this',
+        suffix: 'after this',
+      }),
+      onChangeContent,
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /Add selected text/ }))
+
+    const [, marks] = onChangeContent.mock.calls[0]
+    const href = (marks[0] as { href: string }).href
+    expect(href).toContain('#:~:text=')
+    expect(href).toContain('before%20this-,')
+    expect(href).toContain(',-after%20this')
+    expect(href).toContain('target%20text')
+  })
+
+  it('replaces an existing text fragment in the source page URL', () => {
+    const onChangeContent = vi.fn()
+    renderEditor({
+      note: makeNote({ content: '' }),
+      getPageSelection: () => ({ text: 'new pick' }),
+      getPageUrl: () => 'https://example.com/page#section:~:text=old',
+      onChangeContent,
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: /Add selected text/ }))
+
+    const [, marks] = onChangeContent.mock.calls[0]
+    const href = (marks[0] as { href: string }).href
+    expect(href).toContain('https://example.com/page#section:~:text=new%20pick')
+    expect(href).not.toContain('old')
+  })
+
   it('truncates an oversized page selection instead of exceeding the note limit', () => {
     const onChangeContent = vi.fn()
     const onNotice = vi.fn()
     const content = 'a'.repeat(MAX_NOTE_CONTENT_LENGTH - 10)
     renderEditor({
       note: makeNote({ content }),
-      getPageSelection: () => 'b'.repeat(100),
+      getPageSelection: () => ({ text: 'b'.repeat(100) }),
       onChangeContent,
       onNotice,
     })
@@ -230,7 +275,7 @@ describe('NoteEditor', () => {
     const onNotice = vi.fn()
     renderEditor({
       note: makeNote({ content: 'a'.repeat(MAX_NOTE_CONTENT_LENGTH) }),
-      getPageSelection: () => 'too much',
+      getPageSelection: () => ({ text: 'too much' }),
       onChangeContent,
       onNotice,
     })
