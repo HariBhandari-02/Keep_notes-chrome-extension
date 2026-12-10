@@ -18,6 +18,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            website/package-lock.json
       - name: Check tag matches package.json version
         id: version
         env:
@@ -30,6 +33,9 @@ jobs:
           fi
           echo "version=$pkg" >> "$GITHUB_OUTPUT"
       - run: npm ci
+      # website/ has its own lockfile; root tests import its dependencies (react-markdown)
+      - run: npm ci
+        working-directory: website
       - run: npm run typecheck
       - run: npm run test:coverage
       - run: npm run build

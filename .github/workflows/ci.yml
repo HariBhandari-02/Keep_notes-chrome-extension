@@ -21,8 +21,14 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            website/package-lock.json
       # postinstall runs `wxt prepare`, which typecheck depends on
       - run: npm ci
+      # website/ has its own lockfile; root tests import its dependencies (react-markdown)
+      - run: npm ci
+        working-directory: website
       - run: npm run typecheck
       - run: npm run test:coverage
       - run: npm run build
