@@ -47,6 +47,8 @@ jobs:
           name: keep-notes-chrome-zip
           path: .output/keep-notes-${{ steps.version.outputs.version }}-chrome.zip
           if-no-files-found: error
+          # .output is a hidden directory; v4 skips hidden paths by default
+          include-hidden-files: true
 
   github-release:
     needs: build

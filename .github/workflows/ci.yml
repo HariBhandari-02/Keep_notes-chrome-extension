@@ -40,4 +40,6 @@ jobs:
           name: keep-notes-chrome-zip
           path: .output/*-chrome.zip
           if-no-files-found: error
+          # .output is a hidden directory; v4 skips hidden paths by default
+          include-hidden-files: true
           retention-days: 14
