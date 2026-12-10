@@ -258,6 +258,20 @@ describe('helpers', () => {
     }
   })
 
+  it('uses crypto.getRandomValues when randomUUID is unavailable', () => {
+    const getRandomValues = vi.fn((bytes: Uint8Array) => {
+      bytes.fill(0xab)
+      return bytes
+    })
+    vi.stubGlobal('crypto', { getRandomValues })
+    try {
+      expect(createNoteId()).toBe(`note-${'ab'.repeat(16)}`)
+      expect(getRandomValues).toHaveBeenCalledOnce()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('formats recent times as relative labels', () => {
     const now = 1_000_000_000
     expect(formatRelativeTime(now - 10_000, now)).toBe('just now')

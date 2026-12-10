@@ -34,6 +34,31 @@ export function canInjectInto(url: string | undefined): boolean {
   return true
 }
 
+/**
+ * Greys out the toolbar icon on pages Keep Notes cannot run on (chrome://, the new tab page, ...),
+ * like Google Keep does. The action is disabled by default and declarativeContent re-enables it on
+ * supported schemes, so no `tabs` or host permission is needed to read tab URLs.
+ */
+async function registerActionAvailability(): Promise<void> {
+  try {
+    await chrome.action.disable()
+    await chrome.declarativeContent.onPageChanged.removeRules()
+    await chrome.declarativeContent.onPageChanged.addRules([
+      {
+        conditions: [...ALLOWED_PROTOCOLS].map(
+          (protocol) =>
+            new chrome.declarativeContent.PageStateMatcher({
+              pageUrl: { schemes: [protocol.slice(0, -1)] },
+            })
+        ),
+        actions: [new chrome.declarativeContent.ShowAction()],
+      },
+    ])
+  } catch {
+    // Best-effort: without it the icon stays clickable and shows the "!" badge on unsupported pages.
+  }
+}
+
 async function sendMessage(tabId: number, message: PanelMessage): Promise<PanelResponse> {
   try {
     return await chrome.tabs.sendMessage(tabId, message)
@@ -123,6 +148,9 @@ async function togglePanel(tab: chrome.tabs.Tab | undefined): Promise<void> {
 /** Registers every service-worker listener. Called from the WXT background entrypoint. */
 export function registerBackground(): void {
   chrome.runtime.onInstalled.addListener((details) => {
+    // Rules persist across restarts but are cleared on update, so rebuild them on every install/update.
+    void registerActionAvailability()
+
     if (details.reason !== 'install' && details.reason !== 'update') return
 
     // Chrome opens this page after the extension is removed. Only the app version is included.

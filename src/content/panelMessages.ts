@@ -31,7 +31,6 @@ export function parsePanelMessage(value: unknown): PanelMessage | null {
 
 interface RuntimeSender {
   id?: unknown
-  tab?: unknown
   url?: unknown
 }
 
@@ -41,9 +40,10 @@ export function isTrustedPanelSender(sender: unknown, runtimeId: string | undefi
 
   const candidate = sender as RuntimeSender
   if (candidate.id !== runtimeId) return false
-  if (candidate.tab !== undefined) return false
+  // If the sender claims an extension page URL, it must be from this extension.
   if (
     typeof candidate.url === 'string' &&
+    candidate.url.startsWith('chrome-extension://') &&
     !candidate.url.startsWith(`chrome-extension://${runtimeId}/`)
   ) {
     return false

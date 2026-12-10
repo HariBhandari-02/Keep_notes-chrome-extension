@@ -193,6 +193,7 @@ Keep Notes requests the following Chrome permissions:
 - `storage`: save your notes and preferences on your device.
 - `activeTab`: show the notes panel on the current tab when you ask for it.
 - `scripting`: add the extension's own bundled panel to that tab.
+- `declarativeContent`: grey out the toolbar icon on pages where the panel cannot run. Chrome applies this rule itself; the extension does not read your browsing history or page URLs.
 
 ## Children
 

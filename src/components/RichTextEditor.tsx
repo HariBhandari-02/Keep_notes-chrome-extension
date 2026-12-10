@@ -16,6 +16,7 @@ import type { FormatMarkType, NoteMark } from '../types/note'
 import { cx } from '../utils/cx'
 import { lineAt, lineShortcut, parseListItem, type Line } from '../utils/lineFormat'
 import { toLinkHref } from '../utils/linkUrl'
+import { revealTextFragmentFromUrl } from '../content/scrollToTextFragment'
 import { marksEqual } from '../utils/noteMarks'
 import {
   HEADING_TAG,
@@ -420,6 +421,9 @@ export function RichTextEditor({
             target="_blank"
             rel="noopener noreferrer"
             title={linkPreview.href}
+            onClick={(event) => {
+              if (revealTextFragmentFromUrl(linkPreview.href)) event.preventDefault()
+            }}
             onMouseEnter={cancelHidePreview}
             onMouseLeave={scheduleHidePreview}
             style={{ left: linkPreview.left, top: linkPreview.top, maxWidth: LINK_PREVIEW_MAX_WIDTH }}

@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 import { FloatingPanel } from './components/FloatingPanel'
 import { panelBus } from './content/panelBus'
 import { useNotes } from './hooks/useNotes'
+import type { SelectionDetails } from './utils/textFragment'
 
 interface AppProps {
-  getPageSelection: () => string
+  getPageSelection: () => SelectionDetails
 }
 
 export default function App({ getPageSelection }: Readonly<AppProps>) {

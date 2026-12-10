@@ -2,10 +2,12 @@ import { createRoot } from 'react-dom/client'
 import App from '../App'
 import styles from '../styles/globals.css?inline'
 import { MAX_PAGE_SELECTION_LENGTH } from '../utils/noteLimits'
+import type { SelectionDetails } from '../utils/textFragment'
 import { isExtensionContextValid, watchExtensionContext } from './extensionContext'
 import { isolatePanelEvents } from './isolateEvents'
 import { panelBus } from './panelBus'
 import { isTrustedPanelSender, parsePanelMessage } from './panelMessages'
+import { installTextFragmentArrival } from './scrollToTextFragment'
 
 const ROOT_ID = 'keep-notes-extension-root'
 const CONTENT_FLAG = '__keepNotesContentLoaded'
@@ -28,21 +30,61 @@ declare global {
   }
 }
 
-export function getPageSelectionText(): string {
+const CONTEXT_CHARS = 48
+
+function readRangeText(range: Range): string {
+  return range.toString().replace(/\s+/g, ' ').trim()
+}
+
+function rangeContext(range: Range, direction: 'prefix' | 'suffix'): string {
+  const container = range.commonAncestorContainer
+  const element =
+    container.nodeType === Node.ELEMENT_NODE
+      ? (container as Element)
+      : container.parentElement
+  const block = element?.closest('p,li,dd,dt,td,th,h1,h2,h3,h4,h5,h6,blockquote,article,section,main,body') ?? element ?? document.body
+
+  try {
+    const ctx = range.cloneRange()
+    if (direction === 'prefix') {
+      ctx.setStart(block, 0)
+      ctx.setEnd(range.startContainer, range.startOffset)
+    } else {
+      ctx.setStart(range.endContainer, range.endOffset)
+      ctx.setEnd(block, block.childNodes.length)
+    }
+    const text = readRangeText(ctx)
+    if (!text) return ''
+    return direction === 'prefix' ? text.slice(-CONTEXT_CHARS) : text.slice(0, CONTEXT_CHARS)
+  } catch {
+    return ''
+  }
+}
+
+export function getPageSelectionDetails(): SelectionDetails {
   const selection = globalThis.getSelection()
-  if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return ''
+  if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return { text: '' }
 
   const range = selection.getRangeAt(0)
   const root = range.commonAncestorContainer.getRootNode()
-  if (typeof ShadowRoot !== 'undefined' && root instanceof ShadowRoot) return ''
+  if (typeof ShadowRoot !== 'undefined' && root instanceof ShadowRoot) return { text: '' }
 
   const host = document.getElementById(ROOT_ID)
-  if (host?.contains(range.commonAncestorContainer)) return ''
+  if (host?.contains(range.commonAncestorContainer)) return { text: '' }
 
-  const text = selection.toString()
-  return text.length > MAX_PAGE_SELECTION_LENGTH
-    ? text.slice(0, MAX_PAGE_SELECTION_LENGTH)
-    : text
+  const raw = selection.toString()
+  const text = raw.length > MAX_PAGE_SELECTION_LENGTH ? raw.slice(0, MAX_PAGE_SELECTION_LENGTH) : raw
+  if (!text.trim()) return { text: '' }
+
+  return {
+    text,
+    prefix: rangeContext(range, 'prefix'),
+    suffix: rangeContext(range, 'suffix'),
+  }
+}
+
+export function getPageSelectionText(): string {
+  return getPageSelectionDetails().text
 }
 
 function registerMessageHandler(): void {
@@ -107,19 +149,23 @@ export function mountPanel(): void {
   const releaseEvents = isolatePanelEvents(host, shadow)
   document.documentElement.appendChild(host)
 
+  const stopTextFragmentArrival = installTextFragmentArrival()
   const root = createRoot(mountPoint)
-  root.render(<App getPageSelection={getPageSelectionText} />)
+  root.render(<App getPageSelection={getPageSelectionDetails} />)
   registerMessageHandler()
+
+  const cleanup = () => {
+    stopTextFragmentArrival()
+    root.unmount()
+    releaseEvents()
+    host.remove()
+    window[CONTENT_FLAG] = false
+  }
 
   // Without a live extension (removed, disabled, or reloaded) the panel can no
   // longer save, so take it off the page instead of leaving an orphan behind.
   if (isExtensionContextValid()) {
-    watchExtensionContext(() => {
-      root.unmount()
-      releaseEvents()
-      host.remove()
-      window[CONTENT_FLAG] = false
-    })
+    watchExtensionContext(cleanup)
   }
 }
 

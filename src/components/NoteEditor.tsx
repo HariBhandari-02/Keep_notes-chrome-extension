@@ -7,6 +7,7 @@ import {
   MAX_NOTE_TITLE_LENGTH,
 } from '../utils/noteLimits'
 import { toLinkHref } from '../utils/linkUrl'
+import { buildTextFragmentUrl, type SelectionDetails } from '../utils/textFragment'
 import { formatRelativeTime } from '../utils/noteUtils'
 import { RichTextEditor, type RichTextEditorHandle } from './RichTextEditor'
 
@@ -19,7 +20,7 @@ function currentPageUrl(): string {
 interface NoteEditorProps {
   note: Note
   focusSignal: number
-  getPageSelection: () => string
+  getPageSelection: () => SelectionDetails
   /** URL saved with text added from the page; defaults to the current page. */
   getPageUrl?: () => string
   onChangeContent: (content: string, marks?: NoteMark[]) => void
@@ -75,7 +76,9 @@ export function NoteEditor({
   }
 
   const handleAddSelection = () => {
-    const selection = getPageSelection().trim()
+    const raw = getPageSelection() as SelectionDetails | string
+    const selected: SelectionDetails = typeof raw === 'string' ? { text: raw } : raw
+    const selection = (selected.text ?? '').trim()
     if (!selection) {
       onNotice('Select some text on the page first.')
       return
@@ -94,7 +97,10 @@ export function NoteEditor({
 
     const addition = selection.slice(0, available)
     const start = note.content.length + separator.length
-    const href = toLinkHref(getPageUrl())
+    const pageUrl = getPageUrl()
+    const href =
+      toLinkHref(buildTextFragmentUrl(pageUrl, { ...selected, text: selection })) ??
+      toLinkHref(pageUrl)
     if (href) {
       // The trailing line break leaves the caret outside the link, so typing
       // after the clip does not extend it.

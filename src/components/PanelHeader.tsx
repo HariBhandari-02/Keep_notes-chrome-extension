@@ -1,4 +1,4 @@
-import { ChevronUp, Minus, NotebookText, RefreshCw, X } from 'lucide-react'
+import { Minus, NotebookText, RefreshCw, X } from 'lucide-react'
 import type { HeaderDragProps } from '../hooks/useDraggable'
 import type { PanelView } from '../types/note'
 import { cx } from '../utils/cx'
@@ -7,7 +7,6 @@ import { IconButton } from './IconButton'
 
 interface PanelHeaderProps {
   view: PanelView
-  minimized: boolean
   isDragging: boolean
   refreshing: boolean
   dragProps: HeaderDragProps
@@ -19,7 +18,6 @@ interface PanelHeaderProps {
 
 export function PanelHeader({
   view,
-  minimized,
   isDragging,
   refreshing,
   dragProps,
@@ -45,44 +43,33 @@ export function PanelHeader({
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
-        {!minimized && (
-          <IconButton
-            label={view === 'list' ? 'Show note editor' : 'Show notes list'}
-            onClick={onToggleView}
-            active={view === 'list'}
-          >
-            <NotebookText size={16} strokeWidth={2} aria-hidden="true" />
-          </IconButton>
-        )}
+        <IconButton
+          label={view === 'list' ? 'Show note editor' : 'Show notes list'}
+          onClick={onToggleView}
+          active={view === 'list'}
+        >
+          <NotebookText size={16} strokeWidth={2} aria-hidden="true" />
+        </IconButton>
 
-        {!minimized && (
-          <IconButton
-            label="Refresh notes"
-            title="Refresh notes from other tabs"
-            onClick={onRefresh}
-            disabled={refreshing}
-            aria-busy={refreshing || undefined}
-          >
-            <RefreshCw
-              size={15}
-              strokeWidth={2.1}
-              className={cx(refreshing && 'animate-spin')}
-              aria-hidden="true"
-            />
-          </IconButton>
-        )}
+        <IconButton
+          label="Refresh notes"
+          title="Refresh notes from other tabs"
+          onClick={onRefresh}
+          disabled={refreshing}
+          aria-busy={refreshing || undefined}
+        >
+          <RefreshCw
+            size={15}
+            strokeWidth={2.1}
+            className={cx(refreshing && 'animate-spin')}
+            aria-hidden="true"
+          />
+        </IconButton>
 
         <span className="mx-0.5 h-5 w-px bg-ink-200 dark:bg-ink-700" aria-hidden="true" />
 
-        <IconButton
-          label={minimized ? 'Expand Keep Notes' : 'Minimize Keep Notes'}
-          onClick={onToggleMinimize}
-        >
-          {minimized ? (
-            <ChevronUp size={17} strokeWidth={2.2} aria-hidden="true" />
-          ) : (
-            <Minus size={17} strokeWidth={2.2} aria-hidden="true" />
-          )}
+        <IconButton label="Minimize Keep Notes" onClick={onToggleMinimize}>
+          <Minus size={17} strokeWidth={2.2} aria-hidden="true" />
         </IconButton>
 
         <IconButton label="Close Keep Notes" onClick={onClose}>

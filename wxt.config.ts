@@ -8,7 +8,7 @@ export default defineConfig({
     name: 'Keep Notes',
     short_name: 'Keep Notes',
     description: 'A fast, local-first floating notepad. Capture notes while you read without leaving the page.',
-    permissions: ['storage', 'activeTab', 'scripting'],
+    permissions: ['storage', 'activeTab', 'scripting', 'declarativeContent'],
     content_security_policy: {
       extension_pages: "script-src 'self'; object-src 'self'; base-uri 'none'; form-action 'none'",
     },
