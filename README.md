@@ -224,6 +224,26 @@ The suite covers:
 
 `npm run build && npm run verify` checks that the production bundle has the expected manifest, minimal permissions, strict CSP, no dynamic code execution, no external message handler, and all required files. It inspects the built `.output/chrome-mv3/` output, not only the development configuration.
 
+## CI/CD and releasing
+
+- `.github/workflows/ci.yml` runs on every pull request and push to `main`: typecheck, tests with the coverage gate, build, `verify`, `audit` and `zip`. The zip is uploaded as a build artifact.
+- `.github/workflows/release.yml` runs when a `v*` tag is pushed. It repeats the checks, confirms the tag matches the `package.json` version, creates a GitHub Release with the zip, and submits the zip to the Chrome Web Store through `wxt submit` (Chrome Web Store API v2).
+- Tags with a hyphen (for example `v1.0.3-test`) become pre-releases, and the store step only runs `--dry-run` (checks authentication, uploads nothing).
+
+To release:
+
+1. Bump `version` in `package.json` and `sonar.projectVersion` in `sonar-project.properties`.
+2. Merge to `main` once CI is green.
+3. `git tag vX.Y.Z && git push origin vX.Y.Z`.
+4. Approve the `chrome-web-store` environment deployment if required reviewers are set.
+
+One-time setup:
+
+- Publish the first version to the Chrome Web Store by hand. The API only updates existing items.
+- Create a Google Cloud service account with access to the Chrome Web Store API, and add it to your Web Store developer account. `npx wxt submit init` walks through this.
+- Create a GitHub environment named `chrome-web-store` and add these secrets: `CHROME_EXTENSION_ID`, `CHROME_PUBLISHER_ID`, `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL`, `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY`.
+- Require the `check` job to pass before merging to `main`.
+
 ## Project structure
 
 ```text
