@@ -14,7 +14,7 @@ const MIN_END_TERM_CHARS = 20
 
 /** Collapses whitespace so a selection copied from DOM text matches page text reliably. */
 export function normalizeFragmentText(value: string): string {
-  return value.replace(/\s+/g, ' ').trim()
+  return value.replaceAll(/\s+/g, ' ').trim()
 }
 
 function trimToWordBoundary(value: string, side: 'start' | 'end'): string {
@@ -84,11 +84,9 @@ function buildTextDirective(selection: SelectionDetails): string | null {
     term = encodeTerm(text)
   } else {
     const range = splitLongText(text)
-    if (!range) {
-      term = encodeTerm(text.slice(0, MAX_TEXT_TERM_CHARS).trim())
-    } else {
-      term = `${encodeTerm(range.start)},${encodeTerm(range.end)}`
-    }
+    term = range
+      ? `${encodeTerm(range.start)},${encodeTerm(range.end)}`
+      : encodeTerm(text.slice(0, MAX_TEXT_TERM_CHARS).trim())
   }
 
   const prefixPart = prefix ? `${encodeTerm(prefix)}-,` : ''
