@@ -140,7 +140,7 @@ let fallbackIdCounter = 0
  * only runs in environments that expose no Web Crypto at all.
  */
 function randomIdSuffix(): string {
-  const webCrypto = typeof globalThis.crypto === 'undefined' ? undefined : globalThis.crypto
+  const webCrypto = globalThis.crypto as Crypto | undefined
   if (webCrypto && typeof webCrypto.getRandomValues === 'function') {
     const bytes = new Uint8Array(16)
     webCrypto.getRandomValues(bytes)
@@ -157,7 +157,7 @@ function randomIdSuffix(): string {
 }
 
 export function createNoteId(): string {
-  const webCrypto = typeof globalThis.crypto === 'undefined' ? undefined : globalThis.crypto
+  const webCrypto = globalThis.crypto as Crypto | undefined
   if (webCrypto && typeof webCrypto.randomUUID === 'function') {
     return webCrypto.randomUUID()
   }

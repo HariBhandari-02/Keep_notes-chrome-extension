@@ -33,7 +33,7 @@ declare global {
 const CONTEXT_CHARS = 48
 
 function readRangeText(range: Range): string {
-  return range.toString().replace(/\s+/g, ' ').trim()
+  return range.toString().replaceAll(/\s+/g, ' ').trim()
 }
 
 function rangeContext(range: Range, direction: 'prefix' | 'suffix'): string {

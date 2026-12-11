@@ -155,54 +155,56 @@ function indexToRange(entries: TextNodeEntry[], start: number, end: number): Ran
   }
 }
 
+function normalizeNeedle(value: string | undefined): string {
+  return value ? normalizeForMatch(value).normalized.toLowerCase() : ''
+}
+
+/** Resolves the end of a match that starts at `pos`, or null when the end term is missing. */
+function resolveMatchEnd(haystack: string, pos: number, needleStart: string, needleEnd: string): number | null {
+  const startMatchEnd = pos + needleStart.length
+  if (!needleEnd) return startMatchEnd
+  const endPos = haystack.indexOf(needleEnd, startMatchEnd)
+  return endPos === -1 ? null : endPos + needleEnd.length
+}
+
+/** Checks the optional prefix/suffix context that must surround a candidate match. */
+function contextMatches(haystack: string, start: number, end: number, prefix: string, suffix: string): boolean {
+  if (prefix) {
+    const before = haystack.slice(Math.max(0, start - prefix.length - 20), start)
+    if (!before.includes(prefix)) return false
+  }
+  if (suffix) {
+    const after = haystack.slice(end, Math.min(haystack.length, end + suffix.length + 20))
+    if (!after.includes(suffix)) return false
+  }
+  return true
+}
+
 function findMatch(text: string, fragment: ParsedTextFragment): { start: number; end: number } | null {
   const norm = normalizeForMatch(text)
   const haystack = norm.normalized.toLowerCase()
-  const needleStart = normalizeForMatch(fragment.textStart).normalized.toLowerCase()
+  const needleStart = normalizeNeedle(fragment.textStart)
   if (!needleStart) return null
-  const needleEnd = fragment.textEnd ? normalizeForMatch(fragment.textEnd).normalized.toLowerCase() : ''
-  const prefix = fragment.prefix ? normalizeForMatch(fragment.prefix).normalized.toLowerCase() : ''
-  const suffix = fragment.suffix ? normalizeForMatch(fragment.suffix).normalized.toLowerCase() : ''
+  const needleEnd = normalizeNeedle(fragment.textEnd)
+  const prefix = normalizeNeedle(fragment.prefix)
+  const suffix = normalizeNeedle(fragment.suffix)
 
   let from = 0
   while (from < haystack.length) {
     const pos = haystack.indexOf(needleStart, from)
     if (pos === -1) return null
-    const startMatchEnd = pos + needleStart.length
 
-    let matchStart = pos
-    let matchEnd = startMatchEnd
-
-    if (needleEnd) {
-      const endPos = haystack.indexOf(needleEnd, startMatchEnd)
-      if (endPos === -1) return null
-      matchEnd = endPos + needleEnd.length
-    }
-
-    if (prefix) {
-      const before = haystack.slice(Math.max(0, pos - prefix.length - 20), pos)
-      if (!before.includes(prefix)) {
-        from = pos + 1
-        continue
-      }
-    }
-    if (suffix) {
-      const after = haystack.slice(matchEnd, Math.min(haystack.length, matchEnd + suffix.length + 20))
-      if (!after.includes(suffix)) {
-        from = pos + 1
-        continue
-      }
-    }
+    const matchEnd = resolveMatchEnd(haystack, pos, needleStart, needleEnd)
+    if (matchEnd === null) return null
 
     // Map normalized positions back to original text indices.
-    const origStart = norm.map[matchStart]
-    const origEndIndex = matchEnd - 1
-    const origEnd = origEndIndex < norm.map.length ? norm.map[origEndIndex] + 1 : text.length
-    if (origStart === undefined) {
-      from = pos + 1
-      continue
+    const origStart = norm.map[pos]
+    if (contextMatches(haystack, pos, matchEnd, prefix, suffix) && origStart !== undefined) {
+      const origEndIndex = matchEnd - 1
+      const origEnd = origEndIndex < norm.map.length ? norm.map[origEndIndex] + 1 : text.length
+      return { start: origStart, end: origEnd }
     }
-    return { start: origStart, end: origEnd }
+    from = pos + 1
   }
   return null
 }
@@ -210,9 +212,9 @@ function findMatch(text: string, fragment: ParsedTextFragment): { start: number;
 function applyHighlight(range: Range): () => void {
   // Prefer CSS Custom Highlight API (non-destructive, no DOM mutation).
   const HighlightCtor = (globalThis as unknown as { Highlight?: new (...ranges: Range[]) => unknown }).Highlight
-  const cssHighlights = typeof CSS !== 'undefined'
-    ? (CSS as unknown as { highlights?: Map<string, unknown> }).highlights
-    : undefined
+  const cssHighlights = typeof CSS === 'undefined'
+    ? undefined
+    : (CSS as unknown as { highlights?: Map<string, unknown> }).highlights
   if (HighlightCtor && cssHighlights) {
     try {
       const highlight = new HighlightCtor(range.cloneRange())
@@ -243,7 +245,7 @@ function applyHighlight(range: Range): () => void {
     : null
   if (!rect || (rect.width === 0 && rect.height === 0)) return () => {}
   const overlay = document.createElement('div')
-  overlay.setAttribute('data-keep-notes-highlight', '')
+  overlay.dataset.keepNotesHighlight = ''
   overlay.style.cssText = [
     'position:fixed',
     `left:${Math.max(0, rect.left - 2)}px`,
