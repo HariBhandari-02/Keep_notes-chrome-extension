@@ -37,7 +37,7 @@ jobs:
         env:
           VITE_FEEDBACK_FORM_URL: ${{ vars.VITE_FEEDBACK_FORM_URL }}
           VITE_STORE_URL: ${{ vars.VITE_STORE_URL }}
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v3
         with:
           path: website/dist
